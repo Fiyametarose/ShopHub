@@ -1,0 +1,222 @@
+<footer class="footer-custom">
+  <div class="container">
+    <div class="row">
+      <!-- Brand Section -->
+      <div class="col-md-4 mb-4">
+        <h5 class="mb-3">
+          <i class="fas fa-shopping-bag mr-2"></i>ShopHub
+        </h5>
+        <p style="color: #A0AEC0; line-height: 1.8;">
+          Your premier destination for quality products from trusted sellers worldwide. 
+          Shop with confidence and enjoy exceptional service.
+        </p>
+        <div class="d-flex mt-4" style="gap: 1rem;">
+          <a href="https://facebook.com" target="_blank" rel="noopener" style="width: 40px; height: 40px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.3s;">
+            <i class="fab fa-facebook-f"></i>
+          </a>
+          <a href="https://twitter.com" target="_blank" rel="noopener" style="width: 40px; height: 40px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.3s;">
+            <i class="fab fa-twitter"></i>
+          </a>
+          <a href="https://instagram.com" target="_blank" rel="noopener" style="width: 40px; height: 40px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.3s;">
+            <i class="fab fa-instagram"></i>
+          </a>
+          <a href="https://linkedin.com" target="_blank" rel="noopener" style="width: 40px; height: 40px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.3s;">
+            <i class="fab fa-linkedin-in"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="col-md-2 mb-4">
+        <h5 class="mb-3">Shop</h5>
+        <ul class="list-unstyled">
+          <li class="mb-2"><a href="/">All Products</a></li>
+          <li class="mb-2"><a href="/?category=S">Shirts</a></li>
+          <li class="mb-2"><a href="/?category=SW">Sport Wear</a></li>
+          <li class="mb-2"><a href="/?category=OW">Outwear</a></li>
+        </ul>
+      </div>
+
+      <!-- Account -->
+      <div class="col-md-3 mb-4">
+        <h5 class="mb-3">My Account</h5>
+        <ul class="list-unstyled">
+          {% if request.user.is_authenticated %}
+          <li class="mb-2"><a href="#" onclick="alert('Profile page coming soon!'); return false;">My Profile</a></li>
+          <li class="mb-2"><a href="{% url 'core:order-summary' %}">My Cart</a></li>
+          <li class="mb-2"><a href="#" onclick="alert('Order history coming soon!'); return false;">My Orders</a></li>
+          {% if request.user.userprofile.is_seller %}
+          <li class="mb-2"><a href="{% url 'core:seller-dashboard' %}">Seller Dashboard</a></li>
+          {% else %}
+          <li class="mb-2"><a href="{% url 'account_signup' %}">Become a Seller</a></li>
+          {% endif %}
+          {% else %}
+          <li class="mb-2"><a href="{% url 'account_login' %}">Login</a></li>
+          <li class="mb-2"><a href="{% url 'account_signup' %}">Sign Up</a></li>
+          <li class="mb-2"><a href="{% url 'account_signup' %}">Become a Seller</a></li>
+          {% endif %}
+        </ul>
+      </div>
+
+      <!-- Support -->
+      <div class="col-md-3 mb-4">
+        <h5 class="mb-3">Support</h5>
+        <ul class="list-unstyled">
+          <li class="mb-3">
+            <i class="fas fa-envelope mr-2" style="color: var(--accent-color);"></i>
+            <a href="mailto:support@shophub.com">support@shophub.com</a>
+          </li>
+          <li class="mb-3">
+            <i class="fas fa-phone mr-2" style="color: var(--accent-color);"></i>
+            <a href="tel:+1234567890">+1 (234) 567-890</a>
+          </li>
+          <li class="mb-3">
+            <i class="fas fa-map-marker-alt mr-2" style="color: var(--accent-color);"></i>
+            <span style="color: #A0AEC0;">123 Commerce St, NY 10001</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <hr style="border-color: rgba(255,255,255,0.1); margin: 2rem 0 1.5rem;">
+
+    <!-- Bottom Bar -->
+    <div class="row align-items-center">
+      <div class="col-md-6 text-center text-md-left mb-3 mb-md-0">
+        <p class="mb-0" style="color: #A0AEC0;">
+          &copy; 2024 ShopHub. All rights reserved.
+        </p>
+      </div>
+      <div class="col-md-6 text-center text-md-right">
+        <a href="javascript:void(0)" onclick="showPolicy('privacy')" style="color: #A0AEC0; margin: 0 1rem; cursor: pointer;">Privacy Policy</a>
+        <a href="javascript:void(0)" onclick="showPolicy('terms')" style="color: #A0AEC0; margin: 0 1rem; cursor: pointer;">Terms of Service</a>
+        <a href="javascript:void(0)" onclick="showPolicy('refund')" style="color: #A0AEC0; margin: 0 1rem; cursor: pointer;">Refund Policy</a>
+      </div>
+    </div>
+    
+    <!-- Payment Methods -->
+    <div class="text-center mt-4 pt-3" style="border-top: 1px solid rgba(255,255,255,0.1);">
+      <p class="mb-2" style="color: #A0AEC0; font-size: 0.9rem;">Accepted Payment Methods</p>
+      <div class="d-flex justify-content-center align-items-center flex-wrap" style="gap: 1.5rem; opacity: 0.7;">
+        <i class="fab fa-cc-visa fa-2x"></i>
+        <i class="fab fa-cc-mastercard fa-2x"></i>
+        <i class="fab fa-cc-amex fa-2x"></i>
+        <i class="fab fa-cc-paypal fa-2x"></i>
+        <i class="fab fa-cc-stripe fa-2x"></i>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Policy Modal -->
+<div class="modal fade" id="policyModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content" style="border-radius: 16px;">
+      <div class="modal-header" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; border-radius: 16px 16px 0 0;">
+        <h5 class="modal-title font-weight-bold" id="policyTitle">Policy</h5>
+        <button type="button" class="close text-white" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body p-4" id="policyContent" style="max-height: 500px; overflow-y: auto;">
+        Loading...
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .footer-custom a:hover {
+    color: var(--primary-color) !important;
+  }
+  
+  .footer-custom .d-flex a:hover {
+    background: var(--primary-color) !important;
+    transform: translateY(-3px);
+  }
+</style>
+
+<script>
+function showPolicy(type) {
+  const modal = $('#policyModal');
+  const title = $('#policyTitle');
+  const content = $('#policyContent');
+  
+  const policies = {
+    privacy: {
+      title: 'Privacy Policy',
+      content: `
+        <h6 class="font-weight-bold mb-3">1. Information We Collect</h6>
+        <p>We collect information you provide directly to us, including name, email, shipping address, and payment information.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">2. How We Use Your Information</h6>
+        <p>We use the information we collect to process your orders, communicate with you, and improve our services.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">3. Information Sharing</h6>
+        <p>We do not sell your personal information. We share information only with service providers necessary to fulfill orders.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">4. Data Security</h6>
+        <p>We implement appropriate security measures to protect your personal information.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">5. Your Rights</h6>
+        <p>You have the right to access, correct, or delete your personal information at any time.</p>
+        
+        <p class="mt-4"><strong>Last Updated:</strong> March 2024</p>
+      `
+    },
+    terms: {
+      title: 'Terms of Service',
+      content: `
+        <h6 class="font-weight-bold mb-3">1. Acceptance of Terms</h6>
+        <p>By accessing and using ShopHub, you accept and agree to be bound by these Terms of Service.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">2. User Accounts</h6>
+        <p>You are responsible for maintaining the confidentiality of your account and password.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">3. Product Listings</h6>
+        <p>Sellers are responsible for the accuracy of their product descriptions and images.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">4. Payments</h6>
+        <p>All payments are processed securely. Prices are subject to change without notice.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">5. Prohibited Activities</h6>
+        <p>You may not use our platform for any illegal or unauthorized purpose.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">6. Limitation of Liability</h6>
+        <p>ShopHub is not liable for any indirect, incidental, or consequential damages.</p>
+        
+        <p class="mt-4"><strong>Last Updated:</strong> March 2024</p>
+      `
+    },
+    refund: {
+      title: 'Refund Policy',
+      content: `
+        <h6 class="font-weight-bold mb-3">1. 30-Day Return Window</h6>
+        <p>You may return most items within 30 days of delivery for a full refund.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">2. Return Conditions</h6>
+        <p>Items must be unused, in original packaging, and in the same condition as received.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">3. How to Initiate a Return</h6>
+        <p>Contact our support team at support@shophub.com with your order number and reason for return.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">4. Refund Processing</h6>
+        <p>Refunds are processed within 5-7 business days after we receive your returned item.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">5. Non-Returnable Items</h6>
+        <p>Certain items such as personalized products and intimate items cannot be returned.</p>
+        
+        <h6 class="font-weight-bold mb-3 mt-4">6. Return Shipping</h6>
+        <p>Return shipping costs are the customer's responsibility unless the item is defective.</p>
+        
+        <p class="mt-4"><strong>Questions?</strong> Contact us at support@shophub.com</p>
+      `
+    }
+  };
+  
+  const policy = policies[type];
+  title.text(policy.title);
+  content.html(policy.content);
+  modal.modal('show');
+}
+</script>

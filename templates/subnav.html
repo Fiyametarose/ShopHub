@@ -1,0 +1,33 @@
+{% if not request.user.is_authenticated or not request.user.userprofile.is_seller %}
+<div class="sh-subnav">
+  <div class="container">
+    <div class="sh-subnav-inner">
+      <a href="{% url 'core:home' %}" class="{% if request.resolver_match.url_name == 'home' and not request.GET.category %}active{% endif %}">
+        <i class="fas fa-home fa-xs"></i> Home
+      </a>
+      <a href="{% url 'core:search' %}" class="{% if request.resolver_match.url_name == 'search' and not request.GET.category %}active{% endif %}">
+        <i class="fas fa-th fa-xs"></i> All Products
+      </a>
+      <a href="{% url 'core:search' %}?category=S" class="{% if request.GET.category == 'S' %}active{% endif %}">
+        <i class="fas fa-tshirt fa-xs"></i> Shirts
+      </a>
+      <a href="{% url 'core:search' %}?category=SW" class="{% if request.GET.category == 'SW' %}active{% endif %}">
+        <i class="fas fa-running fa-xs"></i> Sport Wear
+      </a>
+      <a href="{% url 'core:search' %}?category=OW" class="{% if request.GET.category == 'OW' %}active{% endif %}">
+        <i class="fas fa-vest fa-xs"></i> Outwear
+      </a>
+      {% if request.user.is_authenticated %}
+      <a href="{% url 'core:order-history' %}">
+        <i class="fas fa-box fa-xs"></i> My Orders
+      </a>
+      {% endif %}
+      {% if not SHOPHUB_DEMO_MODE %}
+      <a href="{% url 'core:request-refund' %}">
+        <i class="fas fa-undo fa-xs"></i> Refunds
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}

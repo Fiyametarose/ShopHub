@@ -1,0 +1,22 @@
+{% extends "base_professional.html" %}
+{% load i18n %}
+{% block head_title %}Sign Out — ShopHub{% endblock %}
+{% block content %}
+<main style="min-height:60vh;display:flex;align-items:center;padding:3rem 15px;">
+  <div class="container" style="max-width:400px;">
+    <div class="card text-center">
+      <div class="card-body" style="padding:3rem 2rem;">
+        <div style="width:60px;height:60px;background:var(--gray-100);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;"><i class="fas fa-sign-out-alt" style="color:var(--gray-500);font-size:1.3rem;"></i></div>
+        <h3 style="font-size:1.2rem;margin-bottom:.5rem;">Sign Out?</h3>
+        <p style="color:var(--gray-500);margin-bottom:2rem;font-size:.9rem;">Are you sure you want to sign out of ShopHub?</p>
+        <form method="POST" action="{% url 'account_logout' %}">
+          {% csrf_token %}
+          {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />{% endif %}
+          <button type="submit" class="btn btn-primary btn-lg btn-w mb-2">Yes, Sign Out</button>
+          <a href="/" class="btn btn-outline btn-lg btn-w">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

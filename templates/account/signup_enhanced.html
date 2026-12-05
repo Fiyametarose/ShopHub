@@ -1,0 +1,334 @@
+{% extends "base_professional.html" %}
+{% load i18n %}
+
+{% block head_title %}{% trans "Sign Up" %} - ShopHub{% endblock %}
+
+{% block content %}
+<main>
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-7">
+        
+        <!-- Signup Card -->
+        <div class="card shadow-lg" style="border-radius: 20px; border: none;">
+          <div class="card-body p-5">
+            
+            <!-- Header -->
+            <div class="text-center mb-4">
+              <div class="mb-3">
+                <div style="width: 80px; height: 80px; margin: 0 auto; background: linear-gradient(135deg, var(--success-color), var(--primary-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                  <i class="fas fa-user-plus fa-2x" style="color: white;"></i>
+                </div>
+              </div>
+              <h2 class="font-weight-bold mb-2">Create Your Account</h2>
+              <p class="text-muted">Join ShopHub and start shopping today!</p>
+            </div>
+
+            <!-- Error Messages -->
+            {% if form.errors %}
+            <div class="alert alert-danger" role="alert" style="border-radius: 12px;">
+              <i class="fas fa-exclamation-triangle mr-2"></i>
+              <strong>Please correct the errors below:</strong>
+              <ul class="mb-0 mt-2">
+                {% for field, errors in form.errors.items %}
+                  {% for error in errors %}
+                    <li>{{ error }}</li>
+                  {% endfor %}
+                {% endfor %}
+              </ul>
+            </div>
+            {% endif %}
+
+            <!-- Signup Form -->
+            <form class="signup" id="signup_form" method="post" action="{% url 'account_signup' %}">
+              {% csrf_token %}
+              
+              <!-- Account Type Selection -->
+              <div class="form-group">
+                <label class="font-weight-600 mb-3">
+                  <i class="fas fa-users mr-2" style="color: var(--primary-color);"></i>I want to:
+                </label>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <input type="radio" name="user_type" value="buyer" id="user_type_buyer" class="d-none" checked>
+                    <label for="user_type_buyer" class="account-type-card w-100">
+                      <div class="text-center p-4">
+                        <i class="fas fa-shopping-bag fa-3x mb-3" style="color: var(--primary-color);"></i>
+                        <h5 class="font-weight-bold mb-2">Buy Products</h5>
+                        <p class="text-muted small mb-0">Browse demonstration listings</p>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <input type="radio" name="user_type" value="seller" id="user_type_seller" class="d-none">
+                    <label for="user_type_seller" class="account-type-card w-100">
+                      <div class="text-center p-4">
+                        <i class="fas fa-store fa-3x mb-3" style="color: var(--secondary-color);"></i>
+                        <h5 class="font-weight-bold mb-2">Sell Products</h5>
+                        <p class="text-muted small mb-0">Start your online store</p>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Personal Information -->
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="id_first_name" class="font-weight-600">
+                      <i class="fas fa-user mr-2" style="color: var(--primary-color);"></i>First Name *
+                    </label>
+                    <input type="text" name="first_name" placeholder="John" 
+                           class="form-control" required id="id_first_name">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="id_last_name" class="font-weight-600">
+                      <i class="fas fa-user mr-2" style="color: var(--primary-color);"></i>Last Name *
+                    </label>
+                    <input type="text" name="last_name" placeholder="Doe" 
+                           class="form-control" required id="id_last_name">
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="id_username" class="font-weight-600">
+                  <i class="fas fa-at mr-2" style="color: var(--primary-color);"></i>Username *
+                </label>
+                <input type="text" name="username" placeholder="Choose a unique username" 
+                       class="form-control" required id="id_username" autocomplete="username">
+                <small class="form-text text-muted">Letters, numbers, and @/./+/-/_ only</small>
+              </div>
+
+              <div class="form-group">
+                <label for="id_email" class="font-weight-600">
+                  <i class="fas fa-envelope mr-2" style="color: var(--primary-color);"></i>Email Address *
+                </label>
+                <input type="email" name="email" placeholder="your@email.com" 
+                       class="form-control" required id="id_email" autocomplete="email">
+              </div>
+
+              <!-- Seller Fields (hidden by default) -->
+              <div id="seller-fields" style="display: none;">
+                <div class="alert alert-info" style="border-radius: 12px;">
+                  <i class="fas fa-info-circle mr-2"></i>
+                  <strong>Seller Information Required</strong>
+                </div>
+                
+                <div class="form-group">
+                  <label for="id_store_name" class="font-weight-600">
+                    <i class="fas fa-store mr-2" style="color: var(--primary-color);"></i>Store Name *
+                  </label>
+                  <input type="text" name="store_name" placeholder="Your Store Name" 
+                         class="form-control" id="id_store_name">
+                </div>
+
+                <div class="form-group">
+                  <label for="id_store_description" class="font-weight-600">
+                    <i class="fas fa-align-left mr-2" style="color: var(--primary-color);"></i>Store Description
+                  </label>
+                  <textarea name="store_description" placeholder="Tell buyers about your store..." 
+                            class="form-control" id="id_store_description" rows="3"></textarea>
+                </div>
+              </div>
+
+              <!-- Password Fields -->
+              <div class="form-group">
+                <label for="id_password1" class="font-weight-600">
+                  <i class="fas fa-lock mr-2" style="color: var(--primary-color);"></i>Password *
+                </label>
+                <div class="input-group">
+                  <input type="password" name="password1" placeholder="Create a strong password" 
+                         class="form-control" required id="id_password1" autocomplete="new-password">
+                  <div class="input-group-append">
+                    <button class="btn btn-outline-secondary" type="button" id="togglePassword1" style="border-radius: 0 12px 12px 0;">
+                      <i class="fas fa-eye" id="toggleIcon1"></i>
+                    </button>
+                  </div>
+                </div>
+                <small class="form-text text-muted">
+                  <i class="fas fa-info-circle mr-1"></i>Must be at least 8 characters long
+                </small>
+              </div>
+
+              <div class="form-group">
+                <label for="id_password2" class="font-weight-600">
+                  <i class="fas fa-lock mr-2" style="color: var(--primary-color);"></i>Confirm Password *
+                </label>
+                <div class="input-group">
+                  <input type="password" name="password2" placeholder="Confirm your password" 
+                         class="form-control" required id="id_password2" autocomplete="new-password">
+                  <div class="input-group-append">
+                    <button class="btn btn-outline-secondary" type="button" id="togglePassword2" style="border-radius: 0 12px 12px 0;">
+                      <i class="fas fa-eye" id="toggleIcon2"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group form-check">
+                <input type="checkbox" class="form-check-input" id="terms" required>
+                <label class="form-check-label" for="terms">
+                  I agree to the <a href="#" style="color: var(--primary-color);">Terms & Conditions</a> and <a href="#" style="color: var(--primary-color);">Privacy Policy</a>
+                </label>
+              </div>
+
+              <button class='btn btn-primary btn-block btn-lg mb-3' type="submit">
+                <i class="fas fa-user-plus mr-2"></i>{% trans "Create Account" %}
+              </button>
+            </form>
+
+          </div>
+        </div>
+
+        <!-- Login Link -->
+        <div class="text-center mt-4">
+          <p class="text-muted">
+            Already have an account? 
+            <a href="{% url 'account_login' %}" class="font-weight-bold" style="color: var(--primary-color);">
+              Sign in here
+            </a>
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<style>
+  .form-control {
+    height: 52px;
+    border-radius: 12px;
+    border: 2px solid var(--border-color);
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+  }
+  
+  textarea.form-control {
+    height: auto;
+  }
+  
+  .form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+  }
+  
+  .form-group label {
+    margin-bottom: 0.5rem;
+    color: var(--text-dark);
+    font-size: 0.95rem;
+  }
+
+  .account-type-card {
+    display: block;
+    border: 3px solid var(--border-color);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: white;
+  }
+
+  .account-type-card:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+
+  input[type="radio"]:checked + .account-type-card {
+    border-color: var(--primary-color);
+    background: linear-gradient(135deg, rgba(255, 107, 53, 0.05), rgba(255, 107, 53, 0.1));
+    box-shadow: 0 8px 24px rgba(255, 107, 53, 0.2);
+  }
+
+  #user_type_seller:checked + .account-type-card {
+    border-color: var(--secondary-color);
+    background: linear-gradient(135deg, rgba(0, 78, 137, 0.05), rgba(0, 78, 137, 0.1));
+    box-shadow: 0 8px 24px rgba(0, 78, 137, 0.2);
+  }
+  
+  .input-group .btn {
+    border: 2px solid var(--border-color);
+    border-left: none;
+  }
+</style>
+
+<script>
+  // Show/hide seller fields
+  document.querySelectorAll('input[name="user_type"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+      const sellerFields = document.getElementById('seller-fields');
+      const storeNameInput = document.getElementById('id_store_name');
+      
+      if (this.value === 'seller') {
+        sellerFields.style.display = 'block';
+        storeNameInput.required = true;
+      } else {
+        sellerFields.style.display = 'none';
+        storeNameInput.required = false;
+      }
+    });
+  });
+
+  // Password toggle for password1
+  document.getElementById('togglePassword1').addEventListener('click', function() {
+    const passwordInput = document.getElementById('id_password1');
+    const toggleIcon = document.getElementById('toggleIcon1');
+    
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      toggleIcon.classList.remove('fa-eye');
+      toggleIcon.classList.add('fa-eye-slash');
+    } else {
+      passwordInput.type = 'password';
+      toggleIcon.classList.remove('fa-eye-slash');
+      toggleIcon.classList.add('fa-eye');
+    }
+  });
+
+  // Password toggle for password2
+  document.getElementById('togglePassword2').addEventListener('click', function() {
+    const passwordInput = document.getElementById('id_password2');
+    const toggleIcon = document.getElementById('toggleIcon2');
+    
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      toggleIcon.classList.remove('fa-eye');
+      toggleIcon.classList.add('fa-eye-slash');
+    } else {
+      passwordInput.type = 'password';
+      toggleIcon.classList.remove('fa-eye-slash');
+      toggleIcon.classList.add('fa-eye');
+    }
+  });
+
+  // Password strength indicator
+  document.getElementById('id_password1').addEventListener('input', function() {
+    const password = this.value;
+    const strength = document.getElementById('password-strength');
+    
+    if (password.length < 8) {
+      this.style.borderColor = 'var(--danger-color)';
+    } else if (password.length < 12) {
+      this.style.borderColor = 'var(--warning-color)';
+    } else {
+      this.style.borderColor = 'var(--success-color)';
+    }
+  });
+
+  // Password match indicator
+  document.getElementById('id_password2').addEventListener('input', function() {
+    const password1 = document.getElementById('id_password1').value;
+    const password2 = this.value;
+    
+    if (password2 && password1 !== password2) {
+      this.style.borderColor = 'var(--danger-color)';
+    } else if (password2 && password1 === password2) {
+      this.style.borderColor = 'var(--success-color)';
+    }
+  });
+</script>
+{% endblock %}

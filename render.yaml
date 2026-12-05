@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: shophub-read-only-demo
+    runtime: python
+    plan: free
+    region: frankfurt
+    autoDeploy: false
+    buildCommand: python -m pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && python manage.py populate_vendor_data && gunicorn djecommerce.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    healthCheckPath: /
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: djecommerce.settings.demo
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /tmp/shophub-demo.sqlite3
+      - key: PYTHON_VERSION
+        value: 3.11.11

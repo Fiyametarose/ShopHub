@@ -1,0 +1,24 @@
+{% extends "base_professional.html" %}
+{% block head_title %}Delete Product{% endblock %}
+{% block content %}
+<div class="seller-layout">
+  {% include "seller/_sidebar.html" with active="products" %}
+  <main class="sh-main" style="max-width:500px;">
+    <div class="card" style="border:1.5px solid #FECACA;">
+      <div class="card-body text-center" style="padding:3rem 2rem;">
+        <div style="width:60px;height:60px;background:var(--red-50);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;">
+          <i class="fas fa-trash-alt" style="color:var(--red-500);font-size:1.3rem;"></i>
+        </div>
+        <h3 style="font-size:1.2rem;margin-bottom:.5rem;">Delete Product?</h3>
+        <p style="color:var(--gray-600);margin-bottom:2rem;">Permanently delete <strong>"{{ product.title }}"</strong>? This cannot be undone.</p>
+        <div style="display:flex;justify-content:center;gap:.75rem;">
+          <a href="{% url 'core:seller-products' %}" class="btn btn-outline">Cancel</a>
+          <form method="POST" style="display:inline;">{% csrf_token %}
+            <button type="submit" class="btn btn-danger"><i class="fas fa-trash"></i>Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

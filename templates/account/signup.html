@@ -1,0 +1,106 @@
+{% extends "base_professional.html" %}
+{% load i18n %}
+{% block head_title %}Create Account — ShopHub{% endblock %}
+{% block content %}
+<main style="min-height:75vh;display:flex;align-items:center;padding:3rem 15px;">
+  <div class="container" style="max-width:480px;">
+    <div style="text-align:center;margin-bottom:2rem;">
+      <a href="/" style="font-size:1.75rem;font-weight:800;color:var(--blue-600);font-family:var(--font-display);display:inline-flex;align-items:center;gap:.4rem;">
+        <i class="fas fa-shopping-bag fa-sm"></i>ShopHub
+      </a>
+      <h2 style="font-size:1.4rem;margin-top:.85rem;margin-bottom:.3rem;">Create your account</h2>
+      <p style="color:var(--gray-500);font-size:.9rem;">Already have one? <a href="{% url 'account_login' %}">Sign in</a></p>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <!-- Role selector -->
+        <div class="sh-field">
+          <label class="sh-label">I want to…</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+            <label for="role_buyer" style="cursor:pointer;">
+              <input type="radio" name="user_role" id="role_buyer" value="buyer" style="display:none;" checked>
+              <div class="role-box" style="border:2px solid var(--gray-200);border-radius:var(--r-md);padding:1rem;text-align:center;transition:all .2s;">
+                <i class="fas fa-shopping-cart fa-lg mb-2" style="color:var(--blue-600);display:block;"></i>
+                <div style="font-weight:700;font-size:.88rem;color:var(--gray-900);">Buy Products</div>
+                <div style="font-size:.74rem;color:var(--gray-500);margin-top:.15rem;">Shop as Buyer</div>
+              </div>
+            </label>
+            <label for="role_seller" style="cursor:pointer;">
+              <input type="radio" name="user_role" id="role_seller" value="seller" style="display:none;">
+              <div class="role-box" style="border:2px solid var(--gray-200);border-radius:var(--r-md);padding:1rem;text-align:center;transition:all .2s;">
+                <i class="fas fa-store fa-lg mb-2" style="color:var(--purple-600);display:block;"></i>
+                <div style="font-weight:700;font-size:.88rem;color:var(--gray-900);">Sell Products</div>
+                <div style="font-size:.74rem;color:var(--gray-500);margin-top:.15rem;">Open a Store</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <form class="signup" id="signup_form" method="post" action="{% url 'account_signup' %}">
+          {% csrf_token %}
+          <input type="hidden" name="user_role" id="hidden_role" value="buyer">
+
+          {% if form.errors %}
+          <div class="sh-alert sh-alert-danger mb-3">
+            <i class="fas fa-exclamation-circle"></i>
+            <div>{% for field, errors in form.errors.items %}{% for e in errors %}<div>{{ e }}</div>{% endfor %}{% endfor %}</div>
+          </div>
+          {% endif %}
+
+          <div class="sh-field">
+            <label class="sh-label">Username *</label>
+            <input type="text" name="username" class="sh-input" placeholder="Choose a username" required>
+          </div>
+          <div class="sh-field">
+            <label class="sh-label">Password *</label>
+            <input type="password" name="password1" class="sh-input" placeholder="Create a password (min 8 characters)" required>
+          </div>
+          <div class="sh-field">
+            <label class="sh-label">Confirm Password *</label>
+            <input type="password" name="password2" class="sh-input" placeholder="Repeat your password" required>
+          </div>
+
+          <!-- Seller store fields -->
+          <div id="seller_fields" style="display:none;">
+            <hr class="divider">
+            <p style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--purple-600);margin-bottom:.85rem;"><i class="fas fa-store mr-1"></i>Store Details</p>
+            <div class="sh-field">
+              <label class="sh-label">Store Name *</label>
+              <input type="text" name="store_name" id="store_name_input" class="sh-input" placeholder="e.g. Alex's Apparel">
+              <div class="sh-hint">This is what buyers will see on your listings.</div>
+            </div>
+            <div class="sh-field">
+              <label class="sh-label">Store Description <span style="color:var(--gray-400);font-weight:400;">(optional)</span></label>
+              <textarea name="store_description" class="sh-input" rows="2" placeholder="Tell buyers about your store…"></textarea>
+            </div>
+          </div>
+
+          {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />{% endif %}
+
+          <button class="btn btn-primary btn-lg btn-w mt-2" type="submit" id="submit_btn">Create Account</button>
+        </form>
+
+        <p style="text-align:center;margin-top:1rem;font-size:.76rem;color:var(--gray-400);">
+          By signing up you agree to our <a href="javascript:void(0)" onclick="showPolicy('terms')">Terms of Service</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</main>
+<style>
+  #role_buyer:checked + .role-box { border-color:var(--blue-600);background:var(--blue-50); }
+  #role_seller:checked + .role-box { border-color:var(--purple-600);background:var(--purple-50); }
+</style>
+<script>
+  document.querySelectorAll('input[name="user_role"]').forEach(function(r){
+    r.addEventListener('change',function(){
+      document.getElementById('hidden_role').value=this.value;
+      const sf=document.getElementById('seller_fields');
+      const btn=document.getElementById('submit_btn');
+      if(this.value==='seller'){sf.style.display='block';btn.textContent='Create Seller Account';btn.style.background='var(--purple-600)';btn.style.borderColor='var(--purple-600)';}
+      else{sf.style.display='none';btn.textContent='Create Account';btn.style.background='';btn.style.borderColor='';}
+    });
+  });
+</script>
+{% endblock %}

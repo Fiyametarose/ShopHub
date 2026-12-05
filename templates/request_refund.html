@@ -1,0 +1,31 @@
+{% extends "base_professional.html" %}
+{% block head_title %}Request Refund — ShopHub{% endblock %}
+{% block content %}
+<main class="container" style="max-width:560px;padding:2.5rem 15px;">
+  <h1 style="font-size:1.4rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:.6rem;">
+    <i class="fas fa-undo" style="color:var(--amber-500);"></i>Request a Refund
+  </h1>
+  <div class="card">
+    <div class="card-body">
+      <p style="color:var(--gray-600);font-size:.9rem;margin-bottom:1.5rem;">Enter your order reference and describe the issue. We review and respond within 2 business days.</p>
+      <form method="POST">
+        {% csrf_token %}
+        <div class="sh-field">
+          <label class="sh-label">Order Reference *</label>
+          <input type="text" name="ref_code" class="sh-input" placeholder="e.g. ab1cd2ef3gh4ij5kl6mn" required>
+          <div class="sh-hint">Find this in your order history or confirmation email.</div>
+        </div>
+        <div class="sh-field">
+          <label class="sh-label">Email Address *</label>
+          <input type="email" name="email" class="sh-input" placeholder="your@email.com" value="{{ request.user.email|default:'' }}" required>
+        </div>
+        <div class="sh-field">
+          <label class="sh-label">Reason *</label>
+          <textarea name="message" class="sh-input" rows="4" placeholder="Describe the issue with your order…" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-w"><i class="fas fa-paper-plane"></i>Submit Request</button>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

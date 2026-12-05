@@ -1,0 +1,27 @@
+name: ShopHub CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run Django checks and full test suite
+        env:
+          SECRET_KEY: ci-only-in-memory-test-secret
+          DJANGO_SETTINGS_MODULE: djecommerce.settings.test
+        run: |
+          python manage.py check --settings=djecommerce.settings.test
+          python -m pytest -q

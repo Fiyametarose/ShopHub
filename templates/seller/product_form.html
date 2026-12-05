@@ -1,0 +1,165 @@
+{% extends "base_professional.html" %}
+{% block head_title %}{{ title }} — ShopHub Seller{% endblock %}
+
+{% block content %}
+<div class="seller-layout">
+  {% include "seller/_sidebar.html" with active="add" %}
+  <main class="sh-main">
+    <div style="display:flex;align-items:center;gap:.85rem;margin-bottom:1.75rem;">
+      <a href="{% url 'core:seller-products' %}" class="btn btn-outline btn-sm btn-icon"><i class="fas fa-arrow-left fa-sm"></i></a>
+      <div>
+        <h1 style="font-size:1.5rem;margin-bottom:.1rem;">{{ title }}</h1>
+        <p style="color:var(--gray-500);font-size:.88rem;margin:0;">{% if product %}Editing "{{ product.title }}"{% else %}Fill in the details below{% endif %}</p>
+      </div>
+    </div>
+
+    <div class="row" style="max-width:900px;">
+      <div class="col-lg-8">
+        <form method="POST" enctype="multipart/form-data" id="productForm">
+          {% csrf_token %}
+
+          <div class="card mb-3">
+            <div class="card-body">
+              <h5 style="font-size:.9rem;font-weight:700;color:var(--gray-700);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.05em;">Basic Info</h5>
+              <div class="sh-field">
+                <label class="sh-label">Product Title *</label>
+                <input type="text" name="title" class="sh-input" placeholder="e.g. Premium Cotton T-Shirt" value="{{ form.title.value|default:'' }}" required id="title_input">
+              </div>
+              <div class="sh-field">
+                <label class="sh-label">Description *</label>
+                <textarea name="description" class="sh-input" rows="4" placeholder="Describe your product…" required>{{ form.description.value|default:'' }}</textarea>
+              </div>
+              <div class="row">
+                <div class="col-sm-6">
+                  <div class="sh-field">
+                    <label class="sh-label">Category *</label>
+                    <select name="category" class="sh-input" required>
+                      <option value="">— Select —</option>
+                      <option value="S" {% if form.category.value == 'S' %}selected{% endif %}>Shirt</option>
+                      <option value="SW" {% if form.category.value == 'SW' %}selected{% endif %}>Sport Wear</option>
+                      <option value="OW" {% if form.category.value == 'OW' %}selected{% endif %}>Outwear</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="sh-field">
+                    <label class="sh-label">Label</label>
+                    <select name="label" class="sh-input">
+                      <option value="P" {% if form.label.value == 'P' %}selected{% endif %}>Primary</option>
+                      <option value="S" {% if form.label.value == 'S' %}selected{% endif %}>Secondary</option>
+                      <option value="D" {% if form.label.value == 'D' %}selected{% endif %}>Sale</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="sh-field">
+                <label class="sh-label">URL Slug *</label>
+                <input type="text" name="slug" class="sh-input" id="slug_input" value="{{ form.slug.value|default:'' }}" placeholder="my-product-name" required>
+                <div class="sh-hint">Must be unique. Auto-fills from title.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-body">
+              <h5 style="font-size:.9rem;font-weight:700;color:var(--gray-700);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.05em;">Pricing & Stock</h5>
+              <div class="row">
+                <div class="col-sm-4">
+                  <div class="sh-field">
+                    <label class="sh-label">Regular Price ($) *</label>
+                    <input type="number" name="price" class="sh-input" step="0.01" min="0" placeholder="0.00" value="{{ form.price.value|default:'' }}" required>
+                  </div>
+                </div>
+                <div class="col-sm-4">
+                  <div class="sh-field">
+                    <label class="sh-label">Sale Price ($) <span style="color:var(--gray-400);font-weight:400;">opt.</span></label>
+                    <input type="number" name="discount_price" class="sh-input" step="0.01" min="0" placeholder="0.00" value="{{ form.discount_price.value|default:'' }}">
+                  </div>
+                </div>
+                <div class="col-sm-4">
+                  <div class="sh-field">
+                    <label class="sh-label">Stock Qty *</label>
+                    <input type="number" name="stock" class="sh-input" min="0" placeholder="100" value="{{ form.stock.value|default:'100' }}" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-body">
+              <h5 style="font-size:.9rem;font-weight:700;color:var(--gray-700);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.05em;">Product Image</h5>
+              {% if product and product.image %}
+              <div style="margin-bottom:.75rem;">
+                <img src="{{ product.image.url }}" style="max-height:130px;border-radius:var(--r-md);border:1px solid var(--gray-200);">
+                <div class="sh-hint">Current image. Upload new to replace.</div>
+              </div>
+              {% endif %}
+              <input type="file" name="image" accept="image/*" class="sh-input" style="padding:.45rem .85rem;">
+            </div>
+          </div>
+
+          <div class="card mb-3">
+            <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-weight:600;font-size:.9rem;color:var(--gray-900);">Active Listing</div>
+                <div class="sh-hint" style="margin:0;">Hidden from buyers when inactive.</div>
+              </div>
+              <label style="position:relative;display:inline-block;width:46px;height:24px;cursor:pointer;">
+                <input type="checkbox" name="is_active" id="toggle_active" {% if form.is_active.value %}checked{% endif %} style="opacity:0;width:0;height:0;">
+                <span id="toggle_track" style="position:absolute;inset:0;border-radius:12px;background:var(--gray-300);transition:.3s;"></span>
+                <span id="toggle_thumb" style="position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:white;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.3s;"></span>
+              </label>
+            </div>
+          </div>
+
+          {% if form.errors %}
+          <div class="sh-alert sh-alert-danger mb-3"><i class="fas fa-exclamation-circle"></i>Please fix the errors and try again.</div>
+          {% endif %}
+
+          <div style="display:flex;gap:.75rem;">
+            <button type="submit" class="btn btn-seller btn-lg"><i class="fas fa-save"></i>{% if product %}Update{% else %}Publish{% endif %} Product</button>
+            <a href="{% url 'core:seller-products' %}" class="btn btn-outline btn-lg">Cancel</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card" style="border:1.5px solid var(--purple-50);">
+          <div class="card-body" style="padding:1.1rem;">
+            <h5 style="font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--purple-600);margin-bottom:.75rem;"><i class="fas fa-lightbulb mr-1"></i>Tips</h5>
+            <ul style="padding-left:1rem;margin:0;font-size:.82rem;color:var(--gray-600);">
+              <li style="margin-bottom:.5rem;">Use a clear, descriptive title for better search visibility.</li>
+              <li style="margin-bottom:.5rem;">High-quality images increase conversions significantly.</li>
+              <li style="margin-bottom:.5rem;">Set a sale price to show savings and attract buyers.</li>
+              <li>Keep stock updated to avoid disappointing buyers.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const track = document.getElementById('toggle_track');
+  const thumb = document.getElementById('toggle_thumb');
+  const toggle = document.getElementById('toggle_active');
+  function syncToggle() {
+    track.style.background = toggle.checked ? 'var(--purple-600)' : 'var(--gray-300)';
+    thumb.style.left = toggle.checked ? '24px' : '2px';
+  }
+  syncToggle();
+  toggle.addEventListener('change', syncToggle);
+  {% if not product %}
+  const titleInput = document.getElementById('title_input');
+  const slugInput  = document.getElementById('slug_input');
+  titleInput.addEventListener('input', function() {
+    if (!slugInput.dataset.manual) {
+      slugInput.value = this.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    }
+  });
+  slugInput.addEventListener('input', function() { this.dataset.manual = '1'; });
+  {% endif %}
+</script>
+{% endblock %}

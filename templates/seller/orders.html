@@ -1,0 +1,216 @@
+{% extends "base_professional.html" %}
+{% load static %}
+{% block head_title %}Orders — ShopHub Seller{% endblock %}
+
+{% block content %}
+<div class="seller-layout">
+  {% include "seller/_sidebar.html" with active="orders" %}
+  <main class="sh-main">
+    <div class="page-header">
+      <h1 style="font-size:1.5rem;margin-bottom:.2rem;">Orders</h1>
+      <p style="color:var(--gray-500);font-size:.88rem;margin:0;">
+        {{ orders_with_items|length }} order{{ orders_with_items|length|pluralize }} containing your products
+      </p>
+    </div>
+
+    {% if orders_with_items %}
+    {% for row in orders_with_items %}
+    {% with order=row.order %}
+    <div class="card" style="margin-bottom:1.25rem;">
+
+      <!-- Order header -->
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;padding:1.1rem 1.4rem;border-bottom:1px solid var(--gray-100);">
+        <div style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center;">
+          <div>
+            <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--gray-400);">Order Ref</div>
+            <code style="font-size:.85rem;font-weight:700;background:var(--gray-100);padding:.15rem .5rem;border-radius:5px;">{{ order.ref_code|default:"N/A" }}</code>
+          </div>
+          <div>
+            <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--gray-400);">Buyer</div>
+            <span style="font-weight:600;font-size:.88rem;">{{ order.user.username }}</span>
+          </div>
+          <div>
+            <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--gray-400);">Date</div>
+            <span style="font-size:.85rem;color:var(--gray-600);">{{ order.ordered_date|date:"M d, Y" }}</span>
+          </div>
+          <div>
+            <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--gray-400);">Revenue</div>
+            <span style="font-weight:700;color:var(--green-600);">${{ row.revenue|floatformat:2 }}</span>
+          </div>
+        </div>
+        {% if order.refund_requested and not order.refund_granted %}
+        <a href="{% url 'core:seller-refunds' %}"
+           style="display:inline-flex;align-items:center;gap:.35rem;background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:6px;padding:.35rem .85rem;font-size:.78rem;font-weight:700;text-decoration:none;">
+          <i class="fas fa-exclamation-circle"></i> Refund Requested
+        </a>
+        {% elif order.refund_granted %}
+        <span style="display:inline-flex;align-items:center;gap:.35rem;background:#d4edda;color:#155724;border:1px solid #c3e6cb;border-radius:6px;padding:.35rem .85rem;font-size:.78rem;font-weight:700;">
+          <i class="fas fa-undo"></i> Refund Approved
+        </span>
+        {% endif %}
+      </div>
+
+      <!-- Status progress stepper -->
+      <div style="padding:1.1rem 1.4rem;border-bottom:1px solid var(--gray-100);">
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--gray-400);margin-bottom:.85rem;">Order Progress</div>
+        <div style="display:flex;align-items:center;">
+
+          {% with s=order.order_status %}
+
+          <!-- Processing -->
+          <div style="display:flex;flex-direction:column;align-items:center;flex:1;">
+            <div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;
+              {% if s == 'processing' %}background:var(--blue-600);color:white;box-shadow:0 0 0 4px rgba(37,99,235,.15);
+              {% else %}background:var(--green-600);color:white;{% endif %}">
+              {% if s == 'processing' %}<i class="fas fa-cog"></i>{% else %}<i class="fas fa-check" style="font-size:.7rem;"></i>{% endif %}
+            </div>
+            <div style="font-size:.7rem;margin-top:.35rem;white-space:nowrap;font-weight:{% if s == 'processing' %}700{% else %}500{% endif %};color:{% if s == 'processing' %}var(--blue-600){% else %}var(--green-600){% endif %};">Processing</div>
+          </div>
+
+          <div style="flex:1;height:3px;background:{% if s == 'processing' %}var(--gray-200){% else %}var(--green-600){% endif %};margin-bottom:1.3rem;"></div>
+
+          <!-- Confirmed -->
+          <div style="display:flex;flex-direction:column;align-items:center;flex:1;">
+            <div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;
+              {% if s == 'confirmed' %}background:var(--blue-600);color:white;box-shadow:0 0 0 4px rgba(37,99,235,.15);
+              {% elif s == 'packed' or s == 'shipped' or s == 'delivered' %}background:var(--green-600);color:white;
+              {% else %}background:var(--gray-200);color:var(--gray-400);{% endif %}">
+              {% if s == 'packed' or s == 'shipped' or s == 'delivered' %}<i class="fas fa-check" style="font-size:.7rem;"></i>
+              {% else %}<i class="fas fa-check-circle"></i>{% endif %}
+            </div>
+            <div style="font-size:.7rem;margin-top:.35rem;white-space:nowrap;font-weight:{% if s == 'confirmed' %}700{% else %}500{% endif %};color:{% if s == 'confirmed' %}var(--blue-600){% elif s == 'packed' or s == 'shipped' or s == 'delivered' %}var(--green-600){% else %}var(--gray-400){% endif %};">Confirmed</div>
+          </div>
+
+          <div style="flex:1;height:3px;background:{% if s == 'packed' or s == 'shipped' or s == 'delivered' %}var(--green-600){% else %}var(--gray-200){% endif %};margin-bottom:1.3rem;"></div>
+
+          <!-- Packed -->
+          <div style="display:flex;flex-direction:column;align-items:center;flex:1;">
+            <div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;
+              {% if s == 'packed' %}background:var(--blue-600);color:white;box-shadow:0 0 0 4px rgba(37,99,235,.15);
+              {% elif s == 'shipped' or s == 'delivered' %}background:var(--green-600);color:white;
+              {% else %}background:var(--gray-200);color:var(--gray-400);{% endif %}">
+              {% if s == 'shipped' or s == 'delivered' %}<i class="fas fa-check" style="font-size:.7rem;"></i>
+              {% else %}<i class="fas fa-box"></i>{% endif %}
+            </div>
+            <div style="font-size:.7rem;margin-top:.35rem;white-space:nowrap;font-weight:{% if s == 'packed' %}700{% else %}500{% endif %};color:{% if s == 'packed' %}var(--blue-600){% elif s == 'shipped' or s == 'delivered' %}var(--green-600){% else %}var(--gray-400){% endif %};">Packed</div>
+          </div>
+
+          <div style="flex:1;height:3px;background:{% if s == 'shipped' or s == 'delivered' %}var(--green-600){% else %}var(--gray-200){% endif %};margin-bottom:1.3rem;"></div>
+
+          <!-- Shipped -->
+          <div style="display:flex;flex-direction:column;align-items:center;flex:1;">
+            <div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;
+              {% if s == 'shipped' %}background:var(--blue-600);color:white;box-shadow:0 0 0 4px rgba(37,99,235,.15);
+              {% elif s == 'delivered' %}background:var(--green-600);color:white;
+              {% else %}background:var(--gray-200);color:var(--gray-400);{% endif %}">
+              {% if s == 'delivered' %}<i class="fas fa-check" style="font-size:.7rem;"></i>
+              {% else %}<i class="fas fa-truck"></i>{% endif %}
+            </div>
+            <div style="font-size:.7rem;margin-top:.35rem;white-space:nowrap;font-weight:{% if s == 'shipped' %}700{% else %}500{% endif %};color:{% if s == 'shipped' %}var(--blue-600){% elif s == 'delivered' %}var(--green-600){% else %}var(--gray-400){% endif %};">Shipped</div>
+          </div>
+
+          <div style="flex:1;height:3px;background:{% if s == 'delivered' %}var(--green-600){% else %}var(--gray-200){% endif %};margin-bottom:1.3rem;"></div>
+
+          <!-- Delivered -->
+          <div style="display:flex;flex-direction:column;align-items:center;flex:1;">
+            <div style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;
+              {% if s == 'delivered' %}background:var(--green-600);color:white;
+              {% else %}background:var(--gray-200);color:var(--gray-400);{% endif %}">
+              <i class="fas fa-{% if s == 'delivered' %}check{% else %}home{% endif %}" style="font-size:.7rem;"></i>
+            </div>
+            <div style="font-size:.7rem;margin-top:.35rem;white-space:nowrap;font-weight:{% if s == 'delivered' %}700{% else %}500{% endif %};color:{% if s == 'delivered' %}var(--green-600){% else %}var(--gray-400){% endif %};">Delivered</div>
+          </div>
+
+          {% endwith %}
+        </div>
+      </div>
+
+      <!-- Items in this order -->
+      <div style="padding:.9rem 1.4rem;border-bottom:1px solid var(--gray-100);">
+        {% for oi in row.items %}
+        <div style="display:flex;align-items:center;gap:.75rem;{% if not forloop.last %}margin-bottom:.5rem;padding-bottom:.5rem;border-bottom:1px solid var(--gray-100);{% endif %}">
+          {% if oi.item.image %}<img src="{{ oi.item.image.url }}" alt="{{ oi.item.title }}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--gray-200);flex-shrink:0;">
+          {% else %}<img src="{% static 'img/demo-placeholder.svg' %}" alt="Demonstration placeholder for {{ oi.item.title }}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--gray-200);flex-shrink:0;">{% endif %}
+          <span style="flex:1;font-size:.88rem;font-weight:600;color:var(--gray-900);">{{ oi.item.title }}</span>
+          <span style="font-size:.82rem;color:var(--gray-400);">×{{ oi.quantity }}</span>
+          <span style="font-weight:700;font-size:.88rem;">${{ oi.get_final_price|floatformat:2 }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Status update controls -->
+      {% if not order.refund_granted %}
+      <div style="padding:1rem 1.4rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;background:var(--gray-50);border-radius:0 0 var(--r-lg) var(--r-lg);">
+        <span style="font-size:.82rem;font-weight:600;color:var(--gray-600);">Update status:</span>
+
+        <!-- Dropdown for any status -->
+        <form method="POST" action="{% url 'core:seller-update-order-status' order.pk %}" style="display:flex;align-items:center;gap:.5rem;margin:0;">
+          {% csrf_token %}
+          <select name="status" style="border:1.5px solid var(--gray-200);border-radius:8px;padding:.4rem .75rem;font-size:.85rem;font-family:var(--font);color:var(--gray-800);background:white;cursor:pointer;outline:none;">
+            <option value="processing" {% if order.order_status == 'processing' %}selected{% endif %}>🔄 Processing</option>
+            <option value="confirmed"  {% if order.order_status == 'confirmed'  %}selected{% endif %}>✅ Confirmed</option>
+            <option value="packed"     {% if order.order_status == 'packed'     %}selected{% endif %}>📦 Packed</option>
+            <option value="shipped"    {% if order.order_status == 'shipped'    %}selected{% endif %}>🚚 Shipped</option>
+            <option value="delivered"  {% if order.order_status == 'delivered'  %}selected{% endif %}>🏠 Delivered</option>
+          </select>
+          <button type="submit" style="background:var(--blue-600);color:white;border:none;border-radius:8px;padding:.42rem 1rem;font-size:.84rem;font-weight:600;cursor:pointer;">
+            <i class="fas fa-save mr-1"></i>Save
+          </button>
+        </form>
+
+        <!-- One-click next-step button -->
+        {% with s=order.order_status %}
+        {% if s == 'processing' %}
+        <form method="POST" action="{% url 'core:seller-update-order-status' order.pk %}" style="margin:0;">
+          {% csrf_token %}<input type="hidden" name="status" value="confirmed">
+          <button type="submit" style="background:var(--green-600);color:white;border:none;border-radius:8px;padding:.42rem 1.1rem;font-size:.84rem;font-weight:600;cursor:pointer;">
+            <i class="fas fa-check mr-1"></i>Confirm Order →
+          </button>
+        </form>
+        {% elif s == 'confirmed' %}
+        <form method="POST" action="{% url 'core:seller-update-order-status' order.pk %}" style="margin:0;">
+          {% csrf_token %}<input type="hidden" name="status" value="packed">
+          <button type="submit" style="background:var(--blue-600);color:white;border:none;border-radius:8px;padding:.42rem 1.1rem;font-size:.84rem;font-weight:600;cursor:pointer;">
+            <i class="fas fa-box mr-1"></i>Mark as Packed →
+          </button>
+        </form>
+        {% elif s == 'packed' %}
+        <form method="POST" action="{% url 'core:seller-update-order-status' order.pk %}" style="margin:0;">
+          {% csrf_token %}<input type="hidden" name="status" value="shipped">
+          <button type="submit" style="background:var(--blue-600);color:white;border:none;border-radius:8px;padding:.42rem 1.1rem;font-size:.84rem;font-weight:600;cursor:pointer;">
+            <i class="fas fa-truck mr-1"></i>Mark as Shipped →
+          </button>
+        </form>
+        {% elif s == 'shipped' %}
+        <form method="POST" action="{% url 'core:seller-update-order-status' order.pk %}" style="margin:0;">
+          {% csrf_token %}<input type="hidden" name="status" value="delivered">
+          <button type="submit" style="background:var(--green-600);color:white;border:none;border-radius:8px;padding:.42rem 1.1rem;font-size:.84rem;font-weight:600;cursor:pointer;">
+            <i class="fas fa-home mr-1"></i>Mark as Delivered →
+          </button>
+        </form>
+        {% elif s == 'delivered' %}
+        <span style="font-size:.84rem;color:var(--green-600);font-weight:600;">
+          <i class="fas fa-check-circle mr-1"></i>Order Complete
+        </span>
+        {% endif %}
+        {% endwith %}
+      </div>
+      {% else %}
+      <div style="padding:1rem 1.4rem;background:var(--gray-50);border-radius:0 0 var(--r-lg) var(--r-lg);">
+        <span style="font-size:.84rem;color:var(--gray-400);"><i class="fas fa-info-circle mr-1"></i>Status updates paused — refund approved.</span>
+      </div>
+      {% endif %}
+
+    </div>
+    {% endwith %}
+    {% endfor %}
+
+    {% else %}
+    <div class="card"><div class="empty-state">
+      <i class="fas fa-inbox"></i><h4>No orders yet</h4>
+      <p>Orders for your products will appear here once buyers purchase them.</p>
+    </div></div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

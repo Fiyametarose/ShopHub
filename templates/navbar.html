@@ -1,0 +1,99 @@
+{% load cart_template_tags %}
+<nav class="sh-nav">
+  <div class="container">
+    <div class="sh-nav-inner">
+
+      <!-- Logo -->
+      <a href="{% url 'core:home' %}" class="sh-logo">
+        <i class="fas fa-shopping-bag"></i>ShopHub
+      </a>
+
+      <!-- Search (hidden on mobile — shown below) -->
+      <form class="sh-search-form" action="{% url 'core:search' %}" method="GET">
+        <input type="search" name="q" class="sh-search-input" placeholder="Search for products, brands, categories…" value="{{ request.GET.q }}" autocomplete="off">
+        <button type="submit" class="sh-search-btn"><i class="fas fa-search"></i></button>
+      </form>
+
+      <!-- Right actions -->
+      <div class="sh-nav-actions">
+
+        {% if SHOPHUB_DEMO_MODE %}
+          <span class="sh-nav-btn" aria-label="Read-only public demo">Read-only demo</span>
+        {% elif request.user.is_authenticated %}
+          {% with profile=request.user.userprofile %}
+
+          {% if profile.is_seller %}
+            <!-- Seller nav -->
+            <a href="{% url 'core:seller-dashboard' %}" class="sh-nav-btn">
+              <i class="fas fa-store icon"></i><span>My Store</span>
+            </a>
+            <a href="{% url 'core:seller-add-product' %}" class="btn btn-seller btn-sm">
+              <i class="fas fa-plus"></i><span>Add Product</span>
+            </a>
+          {% else %}
+            <!-- Buyer nav -->
+            <a href="{% url 'core:order-history' %}" class="sh-nav-btn">
+              <i class="fas fa-box icon"></i><span>Orders</span>
+            </a>
+            <a href="{% url 'core:order-summary' %}" class="sh-nav-btn sh-cart-btn" style="position:relative;">
+              <i class="fas fa-shopping-cart"></i>
+              <span>Cart</span>
+              {% with count=request.user|cart_item_count %}
+              {% if count > 0 %}<span class="sh-cart-count">{{ count }}</span>{% endif %}
+              {% endwith %}
+            </a>
+          {% endif %}
+
+          <!-- Profile dropdown -->
+          <div class="sh-dropdown">
+            <button class="sh-nav-btn" style="gap:.5rem;">
+              <div class="sh-avatar {% if profile.is_seller %}sh-seller-avatar{% endif %}">
+                {{ request.user.username|slice:":1"|upper }}
+              </div>
+              <span>{{ request.user.username|truncatechars:12 }}</span>
+              <i class="fas fa-chevron-down" style="font-size:.7rem;color:var(--gray-400);"></i>
+            </button>
+            <div class="sh-dropdown-menu">
+              <div class="sh-dropdown-header">
+                {{ request.user.username }}
+                {% if profile.is_seller %}· <span style="color:var(--purple-600);">Seller</span>{% else %}· Buyer{% endif %}
+              </div>
+              {% if profile.is_seller %}
+                <a href="{% url 'core:seller-dashboard' %}" class="sh-dropdown-item"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
+                <a href="{% url 'core:seller-products' %}" class="sh-dropdown-item"><i class="fas fa-box"></i>My Products</a>
+                <a href="{% url 'core:seller-orders' %}" class="sh-dropdown-item"><i class="fas fa-receipt"></i>Orders</a>
+                <a href="{% url 'core:seller-add-product' %}" class="sh-dropdown-item"><i class="fas fa-plus-circle"></i>Add Product</a>
+              {% else %}
+                <a href="{% url 'core:profile' %}" class="sh-dropdown-item"><i class="fas fa-user"></i>My Profile</a>
+                <a href="{% url 'core:order-history' %}" class="sh-dropdown-item"><i class="fas fa-box"></i>My Orders</a>
+                <a href="{% url 'core:order-summary' %}" class="sh-dropdown-item"><i class="fas fa-shopping-cart"></i>My Cart</a>
+                <hr class="sh-dropdown-divider">
+                <a href="{% url 'core:become-seller' %}" class="sh-dropdown-item" style="color:var(--purple-600);"><i class="fas fa-store" style="color:var(--purple-600);"></i>Become a Seller</a>
+              {% endif %}
+              <hr class="sh-dropdown-divider">
+              <form method="post" action="{% url 'account_logout' %}" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="sh-dropdown-item danger" style="width:100%;background:none;border:none;cursor:pointer;font-family:var(--font);">
+                  <i class="fas fa-sign-out-alt"></i>Sign Out
+                </button>
+              </form>
+            </div>
+          </div>
+
+          {% endwith %}
+        {% else %}
+          <a href="{% url 'account_login' %}" class="sh-nav-btn">Sign In</a>
+          <a href="{% url 'account_signup' %}" class="btn btn-primary btn-sm">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Mobile search -->
+    <form class="d-lg-none pb-2" action="{% url 'core:search' %}" method="GET">
+      <div style="display:flex;border:1.5px solid var(--gray-200);border-radius:var(--r-md);overflow:hidden;">
+        <input type="search" name="q" style="flex:1;border:0;padding:.5rem .85rem;font-size:.88rem;font-family:var(--font);outline:none;background:var(--gray-50);" placeholder="Search products…" value="{{ request.GET.q }}">
+        <button type="submit" style="background:var(--blue-600);color:white;border:0;padding:.5rem .9rem;"><i class="fas fa-search fa-sm"></i></button>
+      </div>
+    </form>
+  </div>
+</nav>

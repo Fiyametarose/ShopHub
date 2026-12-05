@@ -1,0 +1,188 @@
+{% extends "base_professional.html" %}
+{% load i18n %}
+
+{% block head_title %}{% trans "Sign In" %} - ShopHub{% endblock %}
+
+{% block content %}
+<main>
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-5 col-lg-4">
+        
+        <!-- Login Card -->
+        <div class="card shadow-lg" style="border-radius: 20px; border: none;">
+          <div class="card-body p-5">
+            
+            <!-- Header -->
+            <div class="text-center mb-4">
+              <div class="mb-3">
+                <div style="width: 80px; height: 80px; margin: 0 auto; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                  <i class="fas fa-user fa-2x" style="color: white;"></i>
+                </div>
+              </div>
+              <h2 class="font-weight-bold mb-2">Welcome Back!</h2>
+              <p class="text-muted">Sign in to your account</p>
+            </div>
+
+            <!-- Error Messages -->
+            {% if form.errors %}
+            <div class="alert alert-danger" role="alert" style="border-radius: 12px;">
+              <i class="fas fa-exclamation-triangle mr-2"></i>
+              <strong>Login Failed!</strong>
+              <ul class="mb-0 mt-2">
+                {% for field, errors in form.errors.items %}
+                  {% for error in errors %}
+                    <li>{{ error }}</li>
+                  {% endfor %}
+                {% endfor %}
+              </ul>
+            </div>
+            {% endif %}
+
+            <!-- Login Form -->
+            <form class="login" method="POST" action="{% url 'account_login' %}">
+              {% csrf_token %}
+              
+              <div class="form-group">
+                <label for="id_login" class="font-weight-600">
+                  <i class="fas fa-user mr-2" style="color: var(--primary-color);"></i>Username or Email
+                </label>
+                <input type="text" 
+                       name="login" 
+                       placeholder="Enter your username or email" 
+                       class="form-control" 
+                       required 
+                       id="id_login" 
+                       autofocus
+                       autocomplete="username">
+              </div>
+
+              <div class="form-group">
+                <label for="id_password" class="font-weight-600">
+                  <i class="fas fa-lock mr-2" style="color: var(--primary-color);"></i>Password
+                </label>
+                <div class="input-group">
+                  <input type="password" 
+                         name="password" 
+                         placeholder="Enter your password" 
+                         class="form-control" 
+                         required 
+                         id="id_password"
+                         autocomplete="current-password">
+                  <div class="input-group-append">
+                    <button class="btn btn-outline-secondary" type="button" id="togglePassword" style="border-radius: 0 12px 12px 0;">
+                      <i class="fas fa-eye" id="toggleIcon"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group form-check">
+                <input type="checkbox" class="form-check-input" id="id_remember" name="remember">
+                <label class="form-check-label" for="id_remember">
+                  Remember me
+                </label>
+              </div>
+
+              {% if redirect_field_value %}
+              <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+              {% endif %}
+
+              <button class="btn btn-primary btn-block btn-lg mb-3" type="submit">
+                <i class="fas fa-sign-in-alt mr-2"></i>{% trans "Sign In" %}
+              </button>
+
+              <div class="text-center mb-3">
+                <a href="{% url 'account_reset_password' %}" style="color: var(--primary-color);">
+                  <i class="fas fa-question-circle mr-1"></i>{% trans "Forgot Password?" %}
+                </a>
+              </div>
+            </form>
+
+          </div>
+        </div>
+
+        <!-- Sign Up Link -->
+        <div class="text-center mt-4">
+          <p class="text-muted">
+            Don't have an account? 
+            <a href="{% url 'account_signup' %}" class="font-weight-bold" style="color: var(--primary-color);">
+              Sign up now
+            </a>
+          </p>
+        </div>
+
+        <!-- Demo Info -->
+        <div class="card mt-4" style="background: linear-gradient(135deg, #E3F2FD, #BBDEFB); border: none; border-radius: 16px;">
+          <div class="card-body p-4">
+            <h6 class="font-weight-bold mb-3">
+              <i class="fas fa-info-circle mr-2"></i>Demo Accounts
+            </h6>
+            <div class="mb-2">
+              <strong>Buyer Account:</strong><br>
+              <code>buyer1</code> / <code>buyer123</code>
+            </div>
+            <div>
+              <strong>Seller Account:</strong><br>
+              <code>seller1</code> / <code>seller123</code>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<style>
+  .form-control {
+    height: 52px;
+    border-radius: 12px;
+    border: 2px solid var(--border-color);
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+  }
+  
+  .form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+  }
+  
+  .form-group label {
+    margin-bottom: 0.5rem;
+    color: var(--text-dark);
+    font-size: 0.95rem;
+  }
+  
+  .input-group .btn {
+    border: 2px solid var(--border-color);
+    border-left: none;
+  }
+  
+  code {
+    background: rgba(255, 255, 255, 0.7);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    color: var(--secondary-color);
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  // Password toggle functionality
+  document.getElementById('togglePassword').addEventListener('click', function() {
+    const passwordInput = document.getElementById('id_password');
+    const toggleIcon = document.getElementById('toggleIcon');
+    
+    if (passwordInput.type === 'password') {
+      passwordInput.type = 'text';
+      toggleIcon.classList.remove('fa-eye');
+      toggleIcon.classList.add('fa-eye-slash');
+    } else {
+      passwordInput.type = 'password';
+      toggleIcon.classList.remove('fa-eye-slash');
+      toggleIcon.classList.add('fa-eye');
+    }
+  });
+</script>
+{% endblock %}

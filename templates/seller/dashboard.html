@@ -1,0 +1,168 @@
+{% extends "base_professional.html" %}
+{% load static %}
+{% block head_title %}Seller Dashboard — ShopHub{% endblock %}
+
+{% block content %}
+<div class="seller-layout">
+  {% include "seller/_sidebar.html" with active="dashboard" %}
+
+  <main class="sh-main">
+    <!-- Page header -->
+    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1 style="font-size:1.6rem;margin-bottom:.2rem;">Dashboard</h1>
+        <p style="color:var(--gray-500);font-size:.88rem;margin:0;">
+          Welcome back, <strong>{% if profile.store_name %}{{ profile.store_name }}{% else %}{{ request.user.username }}{% endif %}</strong>
+          &nbsp;<span class="badge badge-purple"><i class="fas fa-store fa-xs"></i> Seller</span>
+        </p>
+      </div>
+      <a href="{% url 'core:seller-add-product' %}" class="btn btn-seller">
+        <i class="fas fa-plus"></i>Add New Product
+      </a>
+    </div>
+
+    <!-- Out of stock alert -->
+    {% if out_of_stock > 0 %}
+    <div class="sh-alert sh-alert-warning" style="margin-bottom:1.5rem;">
+      <i class="fas fa-exclamation-triangle"></i>
+      <span><strong>{{ out_of_stock }} product{{ out_of_stock|pluralize }}</strong> out of stock — <a href="{% url 'core:seller-products' %}" style="color:inherit;text-decoration:underline;">update stock levels</a></span>
+    </div>
+    {% endif %}
+
+    <!-- Stats row -->
+    <div class="row mb-4">
+      <div class="col-6 col-lg-3 mb-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--blue-50);color:var(--blue-600);"><i class="fas fa-box"></i></div>
+          <div>
+            <div class="stat-val">{{ total_products }}</div>
+            <div class="stat-label">Total Products</div>
+            <div class="stat-trend up"><i class="fas fa-check-circle fa-xs"></i> {{ active_products }} active</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3 mb-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--green-50);color:var(--green-600);"><i class="fas fa-shopping-cart"></i></div>
+          <div>
+            <div class="stat-val">{{ total_orders }}</div>
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-trend up"><i class="fas fa-arrow-up fa-xs"></i> {{ monthly_orders }} this month</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3 mb-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--amber-50);color:#B45309;"><i class="fas fa-dollar-sign"></i></div>
+          <div>
+            <div class="stat-val">${{ total_sales|floatformat:0 }}</div>
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-trend up"><i class="fas fa-arrow-up fa-xs"></i> ${{ monthly_revenue|floatformat:0 }} this month</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3 mb-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--red-50);color:var(--red-500);"><i class="fas fa-exclamation-triangle"></i></div>
+          <div>
+            <div class="stat-val">{{ out_of_stock }}</div>
+            <div class="stat-label">Out of Stock</div>
+            <div class="stat-trend {% if out_of_stock > 0 %}down{% else %}up{% endif %}">
+              {% if out_of_stock > 0 %}Needs attention{% else %}All stocked{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Recent orders -->
+      <div class="col-lg-7 mb-4">
+        <div class="card">
+          <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between;">
+            <h5 class="section-title" style="margin:0;">Recent Orders</h5>
+            <a href="{% url 'core:seller-orders' %}" class="btn btn-outline btn-sm">View All</a>
+          </div>
+          {% if recent_orders %}
+          <div style="overflow-x:auto;">
+            <table class="sh-table">
+              <thead>
+                <tr><th>Ref</th><th>Buyer</th><th>Date</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                  <td><code style="font-size:.8rem;background:var(--gray-100);padding:.15rem .4rem;border-radius:4px;">{{ order.ref_code|default:"—"|truncatechars:10 }}</code></td>
+                  <td style="font-weight:600;color:var(--gray-900);">{{ order.user.username }}</td>
+                  <td style="color:var(--gray-500);font-size:.82rem;">{{ order.ordered_date|date:"M d, Y" }}</td>
+                  <td>
+                    {% if order.received %}<span class="badge badge-green">Received</span>
+                    {% elif order.being_delivered %}<span class="badge badge-blue">Shipping</span>
+                    {% elif order.refund_granted %}<span class="badge badge-amber">Refunded</span>
+                    {% else %}<span class="badge badge-gray">Processing</span>{% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state" style="padding:2.5rem;">
+            <i class="fas fa-receipt"></i><h4>No orders yet</h4>
+            <p>Orders for your products will appear here.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Quick actions + recent products -->
+      <div class="col-lg-5 mb-4">
+        <div class="card mb-3">
+          <div class="card-body" style="padding:1.25rem;">
+            <h5 class="section-title" style="font-size:.9rem;margin-bottom:1rem;">Quick Actions</h5>
+            <div style="display:flex;flex-direction:column;gap:.5rem;">
+              <a href="{% url 'core:seller-add-product' %}" class="btn btn-seller btn-w"><i class="fas fa-plus"></i>Add Product</a>
+              <a href="{% url 'core:seller-products' %}" class="btn btn-outline btn-w"><i class="fas fa-list"></i>Manage Products</a>
+              <a href="{% url 'core:seller-orders' %}" class="btn btn-outline btn-w"><i class="fas fa-receipt"></i>View Orders</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="padding:1.1rem 1.25rem;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between;">
+            <h5 class="section-title" style="font-size:.9rem;margin:0;">Recent Products</h5>
+            <a href="{% url 'core:seller-products' %}" class="btn btn-outline btn-sm">All</a>
+          </div>
+          {% if recent_products %}
+          <div>
+            {% for p in recent_products %}
+            <div style="display:flex;align-items:center;gap:.75rem;padding:.85rem 1.25rem;border-bottom:1px solid var(--gray-100);{% if forloop.last %}border-bottom:none;{% endif %}">
+              {% if p.image %}
+              <img src="{{ p.image.url }}" style="width:42px;height:42px;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--gray-200);flex-shrink:0;">
+              {% else %}
+              <img src="{% static 'img/demo-placeholder.svg' %}" alt="Demonstration placeholder for {{ p.title }}" style="width:42px;height:42px;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--gray-200);flex-shrink:0;">
+              {% endif %}
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:600;font-size:.86rem;color:var(--gray-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.title }}</div>
+                <div style="font-size:.75rem;color:var(--gray-500);">${{ p.price }} &bull; Stock: {{ p.stock }}</div>
+              </div>
+              <div>
+                {% if p.is_active %}<span class="badge badge-green" style="font-size:.68rem;">Active</span>
+                {% else %}<span class="badge badge-gray" style="font-size:.68rem;">Off</span>{% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty-state" style="padding:2rem;">
+            <i class="fas fa-box-open"></i><h4>No products</h4>
+            <a href="{% url 'core:seller-add-product' %}" class="btn btn-seller btn-sm mt-2">Add First Product</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+{% endblock %}
