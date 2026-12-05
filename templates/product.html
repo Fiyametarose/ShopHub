@@ -1,0 +1,162 @@
+{% extends "base_professional.html" %}
+{% load static %}
+{% block head_title %}{{ object.title }} — ShopHub{% endblock %}
+
+{% block content %}
+<main class="container" style="max-width:1100px;padding:2.5rem 15px;">
+  <!-- Breadcrumb -->
+  <nav style="font-size:.82rem;color:var(--gray-400);margin-bottom:1.75rem;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;">
+    <a href="{% url 'core:home' %}" style="color:var(--gray-400);">Home</a>
+    <i class="fas fa-chevron-right fa-xs"></i>
+    <a href="{% url 'core:search' %}?category={{ object.category }}" style="color:var(--gray-400);">{{ object.get_category_display }}</a>
+    <i class="fas fa-chevron-right fa-xs"></i>
+    <span style="color:var(--gray-700);font-weight:500;">{{ object.title }}</span>
+  </nav>
+
+  <div class="row">
+    <!-- Image panel -->
+    <div class="col-lg-5 mb-4 mb-lg-0">
+      <div style="background:var(--white);border:1px solid var(--gray-200);border-radius:var(--r-xl);overflow:hidden;position:sticky;top:80px;">
+        {% if object.image %}
+        <img src="{{ object.image.url }}" alt="{{ object.title }}"
+             style="width:100%;height:440px;object-fit:contain;padding:1.5rem;" loading="lazy">
+        {% else %}
+        <img src="{% static 'img/demo-placeholder.svg' %}" alt="Demonstration placeholder for {{ object.title }}"
+             style="width:100%;height:440px;object-fit:contain;padding:1.5rem;" loading="lazy">
+        {% endif %}
+        <!-- Floating badges -->
+        <div style="position:absolute;top:1rem;left:1rem;display:flex;flex-direction:column;gap:.4rem;">
+          {% if object.discount_price %}<span class="badge badge-sale">SALE</span>{% endif %}
+          {% if object.stock == 0 %}<span class="badge badge-gray">Out of Stock</span>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Details panel -->
+    <div class="col-lg-7">
+      <span class="badge badge-blue mb-3">{{ object.get_category_display }}</span>
+      {% if object.discount_price %}<span class="badge badge-sale ml-1 mb-3">On Sale</span>{% endif %}
+
+      <h1 style="font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;margin-bottom:1rem;">{{ object.title }}</h1>
+
+      <!-- Seller badge -->
+      {% if object.seller %}
+      <div style="display:inline-flex;align-items:center;gap:.5rem;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--r-full);padding:.35rem 1rem;margin-bottom:1.25rem;font-size:.84rem;">
+        <i class="fas fa-store fa-xs" style="color:var(--purple-600);"></i>
+        <span style="color:var(--gray-600);">Sold by</span>
+        <strong style="color:var(--purple-600);">{% if object.seller.userprofile.store_name %}{{ object.seller.userprofile.store_name }}{% else %}{{ object.seller.username }}{% endif %}</strong>
+      </div>
+      {% endif %}
+
+      <!-- Price block -->
+      <div style="background:linear-gradient(135deg,var(--blue-50),#EEF2FF);border:1px solid var(--blue-100);border-radius:var(--r-lg);padding:1.25rem 1.5rem;margin-bottom:1.5rem;">
+        {% if object.discount_price %}
+        <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;">
+          <span style="font-size:2.25rem;font-weight:800;color:var(--red-500);line-height:1;">${{ object.discount_price }}</span>
+          <span class="price-old" style="font-size:1.2rem;">${{ object.price }}</span>
+        </div>
+        <div style="font-size:.82rem;color:var(--green-600);font-weight:600;margin-top:.3rem;">
+          <i class="fas fa-tag fa-xs mr-1"></i>You save a great deal at sale price
+        </div>
+        {% else %}
+        <span style="font-size:2.25rem;font-weight:800;color:var(--gray-900);line-height:1;">${{ object.price }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Stock status -->
+      <div style="margin-bottom:1.5rem;">
+        {% if object.stock > 10 %}
+        <span style="color:var(--green-600);font-weight:600;font-size:.9rem;"><i class="fas fa-check-circle mr-1"></i>In Stock &mdash; {{ object.stock }} available</span>
+        {% elif object.stock > 0 %}
+        <span style="color:var(--amber-500);font-weight:600;font-size:.9rem;"><i class="fas fa-exclamation-circle mr-1"></i>Only {{ object.stock }} left — order soon!</span>
+        {% else %}
+        <span style="color:var(--red-500);font-weight:600;font-size:.9rem;"><i class="fas fa-times-circle mr-1"></i>Currently Out of Stock</span>
+        {% endif %}
+      </div>
+
+      <!-- Description -->
+      <div style="margin-bottom:1.75rem;">
+        <h5 style="font-size:.9rem;font-weight:700;color:var(--gray-900);margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.05em;">Description</h5>
+        <p style="color:var(--gray-600);line-height:1.8;font-size:.93rem;">{{ object.description }}</p>
+      </div>
+
+      <!-- CTA -->
+      <div style="display:flex;flex-direction:column;gap:.75rem;margin-bottom:1.75rem;">
+        {% if SHOPHUB_DEMO_MODE %}
+        <div style="background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--r-md);padding:1rem;font-size:.88rem;color:var(--blue-700);">
+          <i class="fas fa-info-circle mr-2"></i>Read-only catalog preview. Accounts, cart changes, and checkout are disabled; no payment details are accepted.
+        </div>
+        {% elif request.user.is_authenticated %}
+          {% if object.stock > 0 %}
+          <form method="POST" action="{{ object.get_add_to_cart_url }}">{% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-lg btn-w" style="font-size:1rem;padding:.85rem;">
+              <i class="fas fa-shopping-cart"></i>Add to Cart
+            </button>
+          </form>
+          {% else %}
+          <button class="btn btn-lg btn-w" style="background:var(--gray-100);color:var(--gray-400);font-size:1rem;padding:.85rem;cursor:not-allowed;" disabled>
+            <i class="fas fa-times-circle"></i>Out of Stock
+          </button>
+          {% endif %}
+          <form method="POST" action="{{ object.get_remove_from_cart_url }}">{% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-w">
+              <i class="fas fa-trash-alt" style="color:var(--red-500);"></i>Remove from Cart
+            </button>
+          </form>
+        {% else %}
+        <div style="background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--r-md);padding:1rem;margin-bottom:.25rem;font-size:.88rem;color:var(--blue-700);">
+          <i class="fas fa-info-circle mr-2"></i><strong>Sign in</strong> to add this item to your cart and complete your purchase.
+        </div>
+        <a href="{% url 'account_login' %}?next={{ request.path }}" class="btn btn-primary btn-lg btn-w" style="font-size:1rem;">
+          <i class="fas fa-sign-in-alt"></i>Sign In to Buy
+        </a>
+        <a href="{% url 'account_signup' %}" class="btn btn-outline btn-w">
+          <i class="fas fa-user-plus"></i>Create Free Account
+        </a>
+        {% endif %}
+      </div>
+
+      <!-- Trust badges -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;">
+        <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--r-md);padding:.85rem;text-align:center;">
+          <i class="fas fa-shipping-fast" style="color:var(--blue-600);margin-bottom:.3rem;font-size:1.1rem;display:block;"></i>
+          <div style="font-size:.73rem;font-weight:600;color:var(--gray-700);">Seller listing</div>
+        </div>
+        <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--r-md);padding:.85rem;text-align:center;">
+          <i class="fas fa-undo" style="color:var(--green-600);margin-bottom:.3rem;font-size:1.1rem;display:block;"></i>
+          <div style="font-size:.73rem;font-weight:600;color:var(--gray-700);">Demo catalog</div>
+        </div>
+        {% if SHOPHUB_DEMO_MODE %}
+        <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--r-md);padding:.85rem;text-align:center;">
+          <i class="fas fa-ban" style="color:var(--amber-500);margin-bottom:.3rem;font-size:1.1rem;display:block;"></i>
+          <div style="font-size:.73rem;font-weight:600;color:var(--gray-700);">No checkout</div>
+        </div>
+        {% else %}
+        <div style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--r-md);padding:.85rem;text-align:center;">
+          <i class="fas fa-shield-alt" style="color:var(--amber-500);margin-bottom:.3rem;font-size:1.1rem;display:block;"></i>
+          <div style="font-size:.73rem;font-weight:600;color:var(--gray-700);">Test-mode checkout</div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Specs -->
+      <div class="card mt-3">
+        <div class="card-pad">
+          <h6 style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500);margin-bottom:.85rem;">Product Specs</h6>
+          <table style="width:100%;font-size:.88rem;border-collapse:collapse;">
+            <tr style="border-bottom:1px solid var(--gray-100);"><td style="padding:.45rem 0;color:var(--gray-500);width:40%;">Category</td><td style="font-weight:600;color:var(--gray-900);">{{ object.get_category_display }}</td></tr>
+            <tr style="border-bottom:1px solid var(--gray-100);"><td style="padding:.45rem 0;color:var(--gray-500);">SKU</td><td style="font-weight:600;color:var(--gray-900);font-family:monospace;">{{ object.slug|upper|truncatechars:20 }}</td></tr>
+            <tr><td style="padding:.45rem 0;color:var(--gray-500);">Availability</td>
+              <td style="font-weight:600;">{% if object.stock > 0 %}<span style="color:var(--green-600);">{{ object.stock }} units</span>{% else %}<span style="color:var(--red-500);">Out of Stock</span>{% endif %}</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:3rem;">
+    <a href="{% url 'core:search' %}" class="btn btn-outline"><i class="fas fa-arrow-left"></i>Continue Shopping</a>
+  </div>
+</main>
+{% endblock %}

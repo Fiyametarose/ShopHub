@@ -1,0 +1,96 @@
+{% extends "base_professional.html" %}
+{% block head_title %}Refund Requests — ShopHub Seller{% endblock %}
+
+{% block content %}
+<div class="seller-layout">
+    {% include "seller/_sidebar.html" with active="refunds" %}
+    <main class="sh-main">
+        <div class="page-header">
+            <h1 style="font-size:1.5rem;margin-bottom:.2rem;">Refund Requests</h1>
+            <p style="color:var(--gray-500);font-size:.88rem;margin:0;">
+                {{ refunds|length }} refund request{{ refunds|length|pluralize }} for your products
+            </p>
+        </div>
+
+        {% if refunds %}
+        <div class="card">
+            <div style="overflow-x:auto;">
+                <table class="sh-table">
+                    <thead>
+                        <tr>
+                            <th>Ref #</th>
+                            <th>Buyer</th>
+                            <th>Order Ref</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for refund in refunds %}
+                        <tr>
+                            <td><code
+                                    style="font-size:.82rem;background:var(--gray-100);padding:.15rem .45rem;border-radius:4px;">#{{ refund.pk }}</code>
+                            </td>
+                            <td style="font-weight:600;color:var(--gray-900);">{{ refund.order.user.username }}</td>
+                            <td><code
+                                    style="font-size:.82rem;background:var(--gray-100);padding:.15rem .45rem;border-radius:4px;">{{ refund.order.ref_code|default:"N/A"|truncatechars:12 }}</code>
+                            </td>
+                            <td style="font-size:.85rem;color:var(--gray-700);max-width:220px;">{{
+                                refund.reason|truncatewords:15 }}</td>
+                            <td>
+                                {% if refund.order.refund_granted %}
+                                <span class="badge badge-green">Approved</span>
+                                {% elif not refund.order.refund_requested %}
+                                <span class="badge badge-gray">Closed</span>
+                                {% else %}
+                                <span class="badge badge-amber">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if refund.order.refund_requested and not refund.order.refund_granted %}
+                                <div style="display:flex;gap:.5rem;">
+                                    <form method="POST" action="{% url 'core:seller-refund-action' refund.pk %}"
+                                        style="margin:0;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="approve">
+                                        <button type="submit"
+                                            onclick="return confirm('Approve this refund? Stock will be restored.')"
+                                            style="background:var(--green-600);color:white;border:none;border-radius:6px;padding:.35rem .85rem;font-size:.82rem;font-weight:600;cursor:pointer;">
+                                            <i class="fas fa-check mr-1"></i>Approve
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{% url 'core:seller-refund-action' refund.pk %}"
+                                        style="margin:0;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="decline">
+                                        <button type="submit" onclick="return confirm('Decline this refund request?')"
+                                            style="background:var(--gray-200);color:var(--gray-700);border:none;border-radius:6px;padding:.35rem .85rem;font-size:.82rem;font-weight:600;cursor:pointer;">
+                                            <i class="fas fa-times mr-1"></i>Decline
+                                        </button>
+                                    </form>
+                                </div>
+                                {% else %}
+                                <span style="font-size:.82rem;color:var(--gray-400);">No action needed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% else %}
+        <div class="card">
+            <div class="empty-state">
+                <i class="fas fa-undo-alt"></i>
+                <h4>No refund requests</h4>
+                <p>Refund requests from buyers for your products will appear here.</p>
+            </div>
+        </div>
+        {% endif %}
+
+    </main>
+</div>
+{% endblock %}

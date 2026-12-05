@@ -1,0 +1,296 @@
+{% extends "base_professional.html" %}
+{% load static %}
+
+{% block content %}
+<main>
+  <div class="container py-5">
+    
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb bg-transparent p-0">
+        <li class="breadcrumb-item"><a href="/" style="color: var(--primary-color); text-decoration: none;">Home</a></li>
+        <li class="breadcrumb-item"><a href="/" style="color: var(--primary-color); text-decoration: none;">Shop</a></li>
+        <li class="breadcrumb-item active">{{ object.title }}</li>
+      </ol>
+    </nav>
+
+    <div class="row">
+      <!-- Product Image -->
+      <div class="col-md-6 mb-4">
+        <div class="product-image-container" style="background: white; border-radius: 20px; padding: 2rem; box-shadow: var(--card-shadow);">
+          {% if object.image %}
+          <img src="{{ object.image.url }}" class="img-fluid" alt="{{ object.title }}" 
+               style="width: 100%; height: 500px; object-fit: contain; border-radius: 12px;">
+          {% else %}
+          <img src="{% static 'img/demo-placeholder.svg' %}" class="img-fluid" alt="Demonstration placeholder for {{ object.title }}"
+               style="width: 100%; height: 500px; object-fit: contain; border-radius: 12px;">
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Product Details -->
+      <div class="col-md-6">
+        <!-- Category Badge -->
+        <div class="mb-3">
+          <span class="badge badge-new" style="font-size: 0.85rem;">{{ object.get_category_display }}</span>
+          {% if object.discount_price %}
+          <span class="badge badge-sale ml-2" style="font-size: 0.85rem;">SALE</span>
+          {% endif %}
+        </div>
+
+        <!-- Product Title -->
+        <h1 class="font-weight-bold mb-3" style="font-size: 2.5rem; line-height: 1.2;">
+          {{ object.title }}
+        </h1>
+
+        <!-- Seller Information -->
+        {% if object.seller %}
+        <div class="mb-3 p-3" style="background: #F7F9FC; border-radius: 12px; border-left: 4px solid var(--primary-color);">
+          <small class="text-muted d-block mb-1">Sold by</small>
+          <strong style="color: var(--secondary-color);">
+            <i class="fas fa-store mr-2"></i>
+            {% if object.seller.userprofile.store_name %}
+              {{ object.seller.userprofile.store_name }}
+            {% else %}
+              {{ object.seller.username }}
+            {% endif %}
+          </strong>
+        </div>
+        {% endif %}
+
+        <!-- Price -->
+        <div class="mb-4 p-4" style="background: linear-gradient(135deg, #FFF5F0, #FFEBE0); border-radius: 16px;">
+          {% if object.discount_price %}
+          <div class="d-flex align-items-center mb-2">
+            <span class="price-tag" style="font-size: 2.5rem;">${{ object.discount_price }}</span>
+            <span class="price-old ml-3" style="font-size: 1.5rem;">${{ object.price }}</span>
+          </div>
+          <div class="d-flex align-items-center">
+            <span class="badge badge-danger" style="font-size: 0.9rem; padding: 0.5rem 1rem;">
+              <i class="fas fa-tag mr-1"></i>SALE PRICE
+            </span>
+          </div>
+          {% else %}
+          <span class="price-tag" style="font-size: 2.5rem;">${{ object.price }}</span>
+          {% endif %}
+        </div>
+
+        <!-- Stock Status -->
+        <div class="mb-4">
+          {% if object.stock > 0 %}
+          <div class="d-flex align-items-center">
+            <i class="fas fa-check-circle mr-2" style="color: var(--success-color); font-size: 1.2rem;"></i>
+            <strong style="color: var(--success-color);">In Stock</strong>
+            <span class="ml-2 text-muted">({{ object.stock }} available)</span>
+          </div>
+          {% else %}
+          <div class="d-flex align-items-center">
+            <i class="fas fa-times-circle mr-2" style="color: var(--danger-color); font-size: 1.2rem;"></i>
+            <strong style="color: var(--danger-color);">Out of Stock</strong>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Description -->
+        <div class="mb-4">
+          <h5 class="font-weight-bold mb-3" style="color: var(--secondary-color);">
+            <i class="fas fa-align-left mr-2"></i>Description
+          </h5>
+          <p style="line-height: 1.8; color: var(--text-medium); font-size: 1.05rem;">
+            {{ object.description }}
+          </p>
+        </div>
+
+        <!-- Product Features -->
+        <div class="mb-4 p-4" style="background: #F7F9FC; border-radius: 16px;">
+          <h5 class="font-weight-bold mb-3">
+            <i class="fas fa-star mr-2" style="color: var(--accent-color);"></i>Product Features
+          </h5>
+          <ul class="list-unstyled mb-0">
+            <li class="mb-2">
+              <i class="fas fa-check-circle mr-2" style="color: var(--success-color);"></i>
+              Product details are entered by the seller
+            </li>
+            <li class="mb-2">
+              <i class="fas fa-check-circle mr-2" style="color: var(--success-color);"></i>
+              Inventory values are for demonstration
+            </li>
+            <li class="mb-2">
+              <i class="fas fa-check-circle mr-2" style="color: var(--success-color);"></i>
+              Checkout is restricted to test-mode payments
+            </li>
+            <li class="mb-2">
+              <i class="fas fa-check-circle mr-2" style="color: var(--success-color);"></i>
+              No real purchases or fulfillment are available
+            </li>
+            {% if object.stock > 50 %}
+            <li class="mb-2">
+              <i class="fas fa-shipping-fast mr-2" style="color: var(--primary-color);"></i>
+              Product availability is controlled by the seller
+            </li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <!-- Add to Cart Buttons -->
+        <div class="mb-4">
+          {% if request.user.is_authenticated %}
+            {% if object.stock > 0 %}
+            <form method="POST" action="{{ object.get_add_to_cart_url }}">{% csrf_token %}
+              <button type="submit" class="btn btn-primary btn-lg btn-block mb-3" style="font-size: 1.1rem; padding: 1rem;">
+                <i class="fas fa-shopping-cart mr-2"></i>ADD TO CART
+              </button>
+            </form>
+            {% else %}
+            <button class="btn btn-secondary btn-lg btn-block mb-3" disabled style="font-size: 1.1rem; padding: 1rem;">
+              <i class="fas fa-times-circle mr-2"></i>OUT OF STOCK
+            </button>
+            {% endif %}
+            
+            <form method="POST" action="{{ object.get_remove_from_cart_url }}">{% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-lg btn-block" style="font-size: 1.1rem; padding: 1rem;">
+                <i class="fas fa-trash-alt mr-2"></i>REMOVE FROM CART
+              </button>
+            </form>
+          {% else %}
+            <div class="alert alert-warning mb-3" role="alert" style="border-radius: 12px;">
+              <i class="fas fa-info-circle mr-2"></i>
+              <strong>Please sign in to purchase</strong>
+            </div>
+            <a href="{% url 'account_login' %}?next={{ request.path }}" class="btn btn-primary btn-lg btn-block mb-3" style="font-size: 1.1rem; padding: 1rem;">
+              <i class="fas fa-sign-in-alt mr-2"></i>LOGIN TO ADD TO CART
+            </a>
+            <a href="{% url 'account_signup' %}?next={{ request.path }}" class="btn btn-outline-primary btn-lg btn-block" style="font-size: 1.1rem; padding: 1rem;">
+              <i class="fas fa-user-plus mr-2"></i>SIGN UP TO SHOP
+            </a>
+          {% endif %}
+        </div>
+
+        <!-- Trust Badges -->
+        <div class="row text-center">
+          <div class="col-4">
+            <div class="p-3">
+              <i class="fas fa-shipping-fast fa-2x mb-2" style="color: var(--primary-color);"></i>
+              <p class="mb-0 small font-weight-600">Seller listing</p>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3">
+              <i class="fas fa-undo fa-2x mb-2" style="color: var(--success-color);"></i>
+              <p class="mb-0 small font-weight-600">Demo inventory</p>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3">
+              <i class="fas fa-shield-alt fa-2x mb-2" style="color: var(--secondary-color);"></i>
+              <p class="mb-0 small font-weight-600">Test checkout</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Additional Information Section -->
+    <div class="mt-5 pt-5">
+      <h3 class="font-weight-bold text-center mb-4">Additional Information</h3>
+      
+      <div class="row">
+        <div class="col-md-6 mb-4">
+          <div class="p-4" style="background: white; border-radius: 16px; box-shadow: var(--card-shadow); height: 100%;">
+            <h5 class="font-weight-bold mb-3">
+              <i class="fas fa-box mr-2" style="color: var(--primary-color);"></i>Product Specifications
+            </h5>
+            <table class="table table-borderless">
+              <tr>
+                <td class="font-weight-600">Category:</td>
+                <td>{{ object.get_category_display }}</td>
+              </tr>
+              <tr>
+                <td class="font-weight-600">SKU:</td>
+                <td>{{ object.slug|upper }}</td>
+              </tr>
+              <tr>
+                <td class="font-weight-600">Availability:</td>
+                <td>
+                  {% if object.stock > 0 %}
+                    <span style="color: var(--success-color);">In Stock ({{ object.stock }} units)</span>
+                  {% else %}
+                    <span style="color: var(--danger-color);">Out of Stock</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% if object.seller %}
+              <tr>
+                <td class="font-weight-600">Seller:</td>
+                <td>
+                  {% if object.seller.userprofile.store_name %}
+                    {{ object.seller.userprofile.store_name }}
+                  {% else %}
+                    {{ object.seller.username }}
+                  {% endif %}
+                </td>
+              </tr>
+              {% endif %}
+            </table>
+          </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+          <div class="p-4" style="background: white; border-radius: 16px; box-shadow: var(--card-shadow); height: 100%;">
+            <h5 class="font-weight-bold mb-3">
+              <i class="fas fa-truck mr-2" style="color: var(--success-color);"></i>Shipping & Returns
+            </h5>
+            <ul class="list-unstyled">
+              <li class="mb-3">
+                <strong>Free Standard Shipping</strong><br>
+                <small class="text-muted">On all orders over $50</small>
+              </li>
+              <li class="mb-3">
+                <strong>Express Shipping Available</strong><br>
+                <small class="text-muted">Get it in 2-3 business days</small>
+              </li>
+              <li class="mb-3">
+                <strong>30-Day Returns</strong><br>
+                <small class="text-muted">Refund requests are a manual demo workflow; no payment-provider refund is issued.</small>
+              </li>
+              <li>
+                <strong>100% Secure Checkout</strong><br>
+                <small class="text-muted">Your payment information is safe</small>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back to Shopping -->
+    <div class="text-center mt-5">
+      <a href="/" class="btn btn-outline-primary btn-lg">
+        <i class="fas fa-arrow-left mr-2"></i>Continue Shopping
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<style>
+  .breadcrumb-item + .breadcrumb-item::before {
+    content: "›";
+    font-size: 1.2rem;
+    color: var(--text-light);
+  }
+  
+  .breadcrumb-item.active {
+    color: var(--text-dark);
+    font-weight: 500;
+  }
+  
+  .product-image-container img {
+    transition: transform 0.3s;
+  }
+  
+  .product-image-container:hover img {
+    transform: scale(1.05);
+  }
+</style>
+{% endblock content %}

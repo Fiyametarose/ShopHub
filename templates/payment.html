@@ -1,0 +1,117 @@
+{% extends "base_professional.html" %}
+{% block head_title %}Payment — ShopHub{% endblock %}
+{% block extra_head %}
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+(function(){
+  var stripe = Stripe('{{ STRIPE_PUBLIC_KEY }}');
+  var elements = stripe.elements();
+
+  var style = {
+    base: {
+      fontSize: '15px',
+      color: '#333',
+      fontFamily: 'inherit',
+      '::placeholder': { color: '#aaa' }
+    }
+  };
+
+  var cardNumber = elements.create('cardNumber', {style: style});
+  var cardExpiry = elements.create('cardExpiry', {style: style});
+  var cardCvc   = elements.create('cardCvc',    {style: style});
+
+  document.addEventListener('DOMContentLoaded', function(){
+    cardNumber.mount('#card-number');
+    cardExpiry.mount('#card-expiry');
+    cardCvc.mount('#card-cvc');
+
+    var form = document.getElementById('payment-form');
+    form.addEventListener('submit', function(e){
+      var useDefault = document.getElementById('use_default');
+      if (useDefault && useDefault.checked) return; // use saved card path, let form submit normally
+
+      e.preventDefault();
+      stripe.createToken(cardNumber).then(function(result){
+        if (result.error) {
+          var errBox = document.getElementById('card-errors');
+          errBox.textContent = result.error.message;
+          errBox.style.display = 'block';
+        } else {
+          document.getElementById('stripeToken').value = result.token.id;
+          form.submit();
+        }
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}
+
+{% block content %}
+<main class="container py-5" style="max-width:600px;">
+  <h2 style="font-size:1.5rem;margin-bottom:1.5rem;"><i class="fas fa-credit-card mr-2" style="color:var(--primary);"></i>Test Payment</h2>
+
+  <div class="sh-card mb-3">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center">
+        <span style="font-size:.9rem;color:var(--medium);">Order Total</span>
+        <span style="font-weight:700;font-size:1.3rem;color:var(--primary);">${{ order.get_total|floatformat:2 }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sh-card">
+    <div class="card-body" style="padding:2rem;">
+      {% if card %}
+      <div style="background:var(--bg);border-radius:var(--radius-sm);border:1px solid var(--border);padding:1rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:.75rem;">
+        <i class="fas fa-credit-card" style="color:var(--primary);"></i>
+        <span style="font-size:.9rem;">Saved card ending in <strong>{{ card.last4 }}</strong></span>
+      </div>
+      {% endif %}
+
+      <form method="POST" id="payment-form">
+        {% csrf_token %}
+        <div class="sh-form-group">
+          <label>Card Number</label>
+          <div id="card-number" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.65rem 1rem;background:white;"></div>
+        </div>
+        <div class="row">
+          <div class="col-7">
+            <div class="sh-form-group">
+              <label>Expiry Date</label>
+              <div id="card-expiry" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.65rem 1rem;background:white;"></div>
+            </div>
+          </div>
+          <div class="col-5">
+            <div class="sh-form-group">
+              <label>CVC</label>
+              <div id="card-cvc" style="border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.65rem 1rem;background:white;"></div>
+            </div>
+          </div>
+        </div>
+
+        <input type="hidden" name="stripeToken" id="stripeToken">
+        <div class="sh-form-group d-flex align-items-center" style="gap:.5rem;">
+          <input type="checkbox" name="save" id="save_card" style="cursor:pointer;">
+          <label for="save_card" style="margin:0;font-size:.88rem;cursor:pointer;">Save card for future purchases</label>
+        </div>
+        {% if card %}
+        <div class="sh-form-group d-flex align-items-center" style="gap:.5rem;">
+          <input type="checkbox" name="use_default" id="use_default" style="cursor:pointer;">
+          <label for="use_default" style="margin:0;font-size:.88rem;cursor:pointer;">Use saved card ending in {{ card.last4 }}</label>
+        </div>
+        {% endif %}
+
+        <div id="card-errors" class="alert alert-danger" style="display:none;font-size:.88rem;margin-bottom:.75rem;"></div>
+
+        <button id="submit-btn" type="submit" class="btn btn-primary btn-lg w-100">
+          <i class="fas fa-lock mr-2"></i>Pay ${{ order.get_total|floatformat:2 }}
+        </button>
+        <p class="text-center mt-3" style="font-size:.78rem;color:var(--light);">
+          <i class="fas fa-shield-alt mr-1"></i>Secured by Stripe. We never store your card details.
+        </p>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock %}

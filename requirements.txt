@@ -1,0 +1,51 @@
+# Django E-Commerce Multi-Vendor Platform Requirements
+
+# Core Django
+Django==5.2.8
+whitenoise==6.9.0
+gunicorn==23.0.0; sys_platform != "win32"
+dj-database-url==2.3.0
+psycopg[binary]==3.2.9
+pytz==2025.2
+sqlparse==0.5.3
+
+# Django Extensions & Tools
+django-allauth==65.13.1
+django-countries==7.6.1
+django-crispy-forms==2.5
+django-debug-toolbar==5.2.0
+crispy-bootstrap4==2025.6
+
+# Authentication
+oauthlib==3.3.1
+python3-openid==3.1.0
+requests-oauthlib==2.0.0
+defusedxml==0.7.1
+
+# Image Processing (REQUIRED for product images)
+Pillow==12.0.0
+
+# HTTP Requests (REQUIRED for downloading product images)
+requests==2.32.5
+urllib3==2.5.0
+certifi==2025.11.12
+chardet==5.2.0
+idna==3.11
+
+# Payment Processing
+stripe==13.2.0
+
+# Configuration Management
+python-decouple==3.8
+
+# Code Quality Tools (Optional - for development)
+autopep8==1.4.4
+pep8==1.7.1
+pycodestyle==2.5.0
+
+# Settings import this app even when running only pytest.
+behave-django==1.5.0
+
+# Test runner dependencies
+pytest==8.4.2
+pytest-django==4.11.1

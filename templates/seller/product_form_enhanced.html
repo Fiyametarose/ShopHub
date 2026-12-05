@@ -1,0 +1,306 @@
+{% extends "base_professional.html" %}
+
+{% block content %}
+<main>
+  <div class="container py-5">
+    
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        
+        <!-- Header -->
+        <div class="mb-4">
+          <h2 class="font-weight-bold">
+            <i class="fas fa-box mr-2" style="color: var(--primary-color);"></i>
+            {% if product %}Edit Product{% else %}Add New Product{% endif %}
+          </h2>
+          <p class="text-muted">Fill in the details below to {% if product %}update{% else %}add a new{% endif %} product to your store</p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="card shadow-lg" style="border-radius: 20px; border: none;">
+          <div class="card-body p-5">
+            
+            <form method="post" enctype="multipart/form-data">
+              {% csrf_token %}
+              
+              <!-- Product Name -->
+              <div class="form-group">
+                <label for="id_title" class="font-weight-600">
+                  <i class="fas fa-tag mr-2" style="color: var(--primary-color);"></i>
+                  Product Name *
+                </label>
+                <input type="text" 
+                       name="title" 
+                       class="form-control" 
+                       id="id_title" 
+                       placeholder="e.g., Classic White Oxford Shirt"
+                       value="{% if product %}{{ product.title }}{% endif %}"
+                       required>
+                <small class="form-text text-muted">Choose a clear, descriptive name for your product</small>
+              </div>
+
+              <!-- Category and Label -->
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="id_category" class="font-weight-600">
+                      <i class="fas fa-list mr-2" style="color: var(--primary-color);"></i>
+                      Category *
+                    </label>
+                    <select name="category" class="form-control" id="id_category" required>
+                      <option value="">Select Category</option>
+                      <option value="S" {% if product and product.category == 'S' %}selected{% endif %}>Shirt</option>
+                      <option value="SW" {% if product and product.category == 'SW' %}selected{% endif %}>Sport Wear</option>
+                      <option value="OW" {% if product and product.category == 'OW' %}selected{% endif %}>Outwear</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="id_label" class="font-weight-600">
+                      <i class="fas fa-bookmark mr-2" style="color: var(--primary-color);"></i>
+                      Badge Type *
+                    </label>
+                    <select name="label" class="form-control" id="id_label" required>
+                      <option value="">Select Badge</option>
+                      <option value="P" {% if product and product.label == 'P' %}selected{% endif %}>Primary (New)</option>
+                      <option value="S" {% if product and product.label == 'S' %}selected{% endif %}>Secondary (Hot)</option>
+                      <option value="D" {% if product and product.label == 'D' %}selected{% endif %}>Danger (Sale)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pricing -->
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="id_price" class="font-weight-600">
+                      <i class="fas fa-dollar-sign mr-2" style="color: var(--primary-color);"></i>
+                      Regular Price ($) *
+                    </label>
+                    <input type="number" 
+                           name="price" 
+                           class="form-control" 
+                           id="id_price" 
+                           placeholder="49.99" 
+                           step="0.01" 
+                           min="0"
+                           value="{% if product %}{{ product.price }}{% endif %}"
+                           required>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="id_discount_price" class="font-weight-600">
+                      <i class="fas fa-percentage mr-2" style="color: var(--success-color);"></i>
+                      Sale Price ($) - Optional
+                    </label>
+                    <input type="number" 
+                           name="discount_price" 
+                           class="form-control" 
+                           id="id_discount_price" 
+                           placeholder="39.99" 
+                           step="0.01" 
+                           min="0"
+                           value="{% if product and product.discount_price %}{{ product.discount_price }}{% endif %}">
+                    <small class="form-text text-muted">Leave empty if no discount</small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stock -->
+              <div class="form-group">
+                <label for="id_stock" class="font-weight-600">
+                  <i class="fas fa-boxes mr-2" style="color: var(--primary-color);"></i>
+                  Stock Quantity *
+                </label>
+                <input type="number" 
+                       name="stock" 
+                       class="form-control" 
+                       id="id_stock" 
+                       placeholder="100" 
+                       min="0"
+                       value="{% if product %}{{ product.stock }}{% else %}0{% endif %}"
+                       required>
+                <small class="form-text text-muted">Number of units available for sale</small>
+              </div>
+
+              <!-- Description -->
+              <div class="form-group">
+                <label for="id_description" class="font-weight-600">
+                  <i class="fas fa-align-left mr-2" style="color: var(--primary-color);"></i>
+                  Product Description *
+                </label>
+                <textarea name="description" 
+                          class="form-control" 
+                          id="id_description" 
+                          rows="5" 
+                          placeholder="Describe your product in detail. Include materials, features, sizing, care instructions, etc."
+                          required>{% if product %}{{ product.description }}{% endif %}</textarea>
+                <small class="form-text text-muted">Provide detailed information about your product (min 50 characters)</small>
+              </div>
+
+              <!-- Product Image -->
+              <div class="form-group">
+                <label for="id_image" class="font-weight-600">
+                  <i class="fas fa-image mr-2" style="color: var(--primary-color);"></i>
+                  Product Image *
+                </label>
+                
+                {% if product and product.image %}
+                <div class="mb-3 p-3" style="background: #F7F9FC; border-radius: 12px;">
+                  <p class="mb-2 font-weight-600">Current Image:</p>
+                  <img src="{{ product.image.url }}" alt="{{ product.title }}" style="max-width: 200px; border-radius: 8px;">
+                </div>
+                {% endif %}
+                
+                <div class="custom-file">
+                  <input type="file" 
+                         class="custom-file-input" 
+                         id="id_image" 
+                         name="image" 
+                         accept="image/*"
+                         {% if not product %}required{% endif %}>
+                  <label class="custom-file-label" for="id_image">Choose product image...</label>
+                </div>
+                <small class="form-text text-muted">
+                  <i class="fas fa-info-circle mr-1"></i>
+                  Recommended: Square image (800x800px), JPG or PNG, max 5MB
+                </small>
+              </div>
+
+              <!-- Image Preview -->
+              <div id="imagePreview" class="mb-3" style="display: none;">
+                <p class="font-weight-600">Preview:</p>
+                <img id="preview" src="" alt="Preview" style="max-width: 300px; border-radius: 12px; box-shadow: var(--card-shadow);">
+              </div>
+
+              <!-- Form Actions -->
+              <div class="d-flex justify-content-between mt-4 pt-3" style="border-top: 2px solid var(--border-color);">
+                <a href="{% url 'core:seller-products' %}" class="btn btn-outline-secondary btn-lg">
+                  <i class="fas fa-times mr-2"></i>Cancel
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg">
+                  <i class="fas fa-save mr-2"></i>
+                  {% if product %}Update Product{% else %}Add Product{% endif %}
+                </button>
+              </div>
+            </form>
+
+          </div>
+        </div>
+
+        <!-- Tips Card -->
+        <div class="card mt-4" style="background: linear-gradient(135deg, #E3F2FD, #BBDEFB); border: none; border-radius: 16px;">
+          <div class="card-body p-4">
+            <h6 class="font-weight-bold mb-3">
+              <i class="fas fa-lightbulb mr-2"></i>Product Listing Tips
+            </h6>
+            <ul class="mb-0 small">
+              <li class="mb-2">Use clear, high-quality product images</li>
+              <li class="mb-2">Write detailed descriptions with key features</li>
+              <li class="mb-2">Set competitive prices for your market</li>
+              <li class="mb-2">Keep stock quantities updated</li>
+              <li class="mb-2">Choose appropriate category and badges</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<style>
+  .form-control, .custom-file-label {
+    height: 52px;
+    border-radius: 12px;
+    border: 2px solid var(--border-color);
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+  }
+  
+  textarea.form-control {
+    height: auto;
+  }
+  
+  select.form-control {
+    padding: 0.75rem 1rem;
+  }
+  
+  .form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+  }
+  
+  .form-group label {
+    margin-bottom: 0.75rem;
+    color: var(--text-dark);
+    font-size: 1rem;
+  }
+  
+  .custom-file-label::after {
+    content: "Browse";
+    background: var(--primary-color);
+    color: white;
+    border-radius: 0 12px 12px 0;
+    height: 48px;
+    line-height: 34px;
+  }
+</style>
+
+<script>
+  // Update file name on file selection
+  document.getElementById('id_image').addEventListener('change', function(e) {
+    const fileName = e.target.files[0]?.name || 'Choose product image...';
+    const label = document.querySelector('.custom-file-label');
+    label.textContent = fileName;
+    
+    // Show image preview
+    if (e.target.files && e.target.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('preview').src = e.target.result;
+        document.getElementById('imagePreview').style.display = 'block';
+      };
+      reader.readAsDataURL(e.target.files[0]);
+    }
+  });
+
+  // Calculate discount percentage
+  document.getElementById('id_discount_price').addEventListener('input', function() {
+    const regularPrice = parseFloat(document.getElementById('id_price').value) || 0;
+    const salePrice = parseFloat(this.value) || 0;
+    
+    if (salePrice > 0 && regularPrice > 0 && salePrice < regularPrice) {
+      const discount = ((regularPrice - salePrice) / regularPrice * 100).toFixed(0);
+      this.style.borderColor = 'var(--success-color)';
+      
+      // Show discount percentage
+      let helpText = this.nextElementSibling;
+      if (helpText && helpText.classList.contains('form-text')) {
+        helpText.innerHTML = `<i class="fas fa-check-circle mr-1"></i>Save ${discount}% off regular price!`;
+        helpText.style.color = 'var(--success-color)';
+      }
+    }
+  });
+
+  // Description character count
+  document.getElementById('id_description').addEventListener('input', function() {
+    const length = this.value.length;
+    const helpText = this.nextElementSibling;
+    
+    if (length < 50) {
+      this.style.borderColor = 'var(--danger-color)';
+      helpText.innerHTML = `<i class="fas fa-exclamation-circle mr-1"></i>Please write at least ${50 - length} more characters`;
+      helpText.style.color = 'var(--danger-color)';
+    } else {
+      this.style.borderColor = 'var(--success-color)';
+      helpText.innerHTML = `<i class="fas fa-check-circle mr-1"></i>Great description! (${length} characters)`;
+      helpText.style.color = 'var(--success-color)';
+    }
+  });
+</script>
+{% endblock %}

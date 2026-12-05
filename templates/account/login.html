@@ -1,0 +1,51 @@
+{% extends "base_professional.html" %}
+{% load i18n %}
+{% block head_title %}Sign In — ShopHub{% endblock %}
+{% block content %}
+<main style="min-height:75vh;display:flex;align-items:center;padding:3rem 15px;">
+  <div class="container" style="max-width:420px;">
+    <div style="text-align:center;margin-bottom:2rem;">
+      <a href="/" style="font-size:1.75rem;font-weight:800;color:var(--blue-600);font-family:var(--font-display);display:inline-flex;align-items:center;gap:.4rem;">
+        <i class="fas fa-shopping-bag fa-sm"></i>ShopHub
+      </a>
+      <h2 style="font-size:1.4rem;margin-top:.85rem;margin-bottom:.3rem;">Welcome back</h2>
+      <p style="color:var(--gray-500);font-size:.9rem;">New here? <a href="{% url 'account_signup' %}">Create an account</a></p>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <form method="POST" action="{% url 'account_login' %}">
+          {% csrf_token %}
+          {% if form.errors %}
+          <div class="sh-alert sh-alert-danger mb-3" style="font-size:.88rem;">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>Incorrect username or password. Please try again.</span>
+          </div>
+          {% endif %}
+          <div class="sh-field">
+            <label class="sh-label">Username</label>
+            <input type="text" name="login" class="sh-input" placeholder="Your username" autofocus required>
+          </div>
+          <div class="sh-field">
+            <label class="sh-label" style="display:flex;justify-content:space-between;">
+              Password
+              <a href="{% url 'account_reset_password' %}" style="font-weight:500;font-size:.78rem;">Forgot password?</a>
+            </label>
+            <input type="password" name="password" class="sh-input" placeholder="Your password" required>
+          </div>
+          <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:1.25rem;">
+            <input type="checkbox" name="remember" id="id_remember" style="width:16px;height:16px;cursor:pointer;accent-color:var(--blue-600);">
+            <label for="id_remember" style="margin:0;font-size:.87rem;color:var(--gray-600);cursor:pointer;">Keep me signed in</label>
+          </div>
+          {% if redirect_field_value %}<input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />{% endif %}
+          <button class="btn btn-primary btn-lg btn-w" type="submit">Sign In <i class="fas fa-arrow-right fa-sm ml-1"></i></button>
+        </form>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1.5rem;">
+      <p style="font-size:.85rem;color:var(--gray-500);">Want to sell on ShopHub?
+        <a href="{% url 'account_signup' %}" style="color:var(--purple-600);font-weight:600;">Open a seller account <i class="fas fa-store fa-xs"></i></a>
+      </p>
+    </div>
+  </div>
+</main>
+{% endblock %}

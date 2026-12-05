@@ -1,0 +1,301 @@
+{% extends "base_professional.html" %}
+
+{% block content %}
+<main>
+  <!-- Hero Section -->
+  <section class="hero-section" style="background: linear-gradient(135deg, #004E89 0%, #1A1A2E 100%); padding: 5rem 0; margin-bottom: 4rem;">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-6 text-white mb-4 mb-lg-0">
+          <h1 class="display-3 font-weight-bold mb-4" style="line-height: 1.2;">
+            Discover Amazing Products
+          </h1>
+          <p class="lead mb-4" style="font-size: 1.25rem; opacity: 0.9;">
+            Explore a demonstration catalog, buyer cart workflows, and seller tools. Checkout uses test-mode payments only; no real orders are fulfilled.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="#products" class="btn btn-primary btn-lg">
+              <i class="fas fa-shopping-bag mr-2"></i>Shop Now
+            </a>
+            {% if not request.user.is_authenticated %}
+            <a href="{% url 'account_signup' %}" class="btn btn-outline-light btn-lg">
+              <i class="fas fa-user-plus mr-2"></i>Sign Up Free
+            </a>
+            {% endif %}
+          </div>
+          
+          <!-- Demonstration capabilities -->
+          <div class="mt-5 d-flex flex-wrap" style="gap: 2rem;">
+            <div>
+              <h3 class="font-weight-bold mb-0" style="color: var(--accent-color);">Buyer</h3>
+              <small style="opacity: 0.8;">cart workflows</small>
+            </div>
+            <div>
+              <h3 class="font-weight-bold mb-0" style="color: var(--accent-color);">Seller</h3>
+              <small style="opacity: 0.8;">catalog tools</small>
+            </div>
+            <div>
+              <h3 class="font-weight-bold mb-0" style="color: var(--accent-color);">Stripe</h3>
+              <small style="opacity: 0.8;">test mode only</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="demo-placeholder" role="img" aria-label="Demonstration shopping image placeholder"
+               style="width:100%;height:280px;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,0.3);background:#e2e8f0;color:#334155;display:flex;align-items:center;justify-content:center;font-weight:700;">
+            DEMO PRODUCT PLACEHOLDER
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container pb-5">
+    
+    <!-- Features Section -->
+    <section class="mb-5">
+      <div class="row text-center">
+        <div class="col-md-3 mb-4">
+          <div class="p-4">
+            <div class="mb-3" style="width: 80px; height: 80px; margin: 0 auto; background: linear-gradient(135deg, #FFE5DB, #FFD1C1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+              <i class="fas fa-shipping-fast fa-2x" style="color: var(--primary-color);"></i>
+            </div>
+            <h5 class="font-weight-bold mb-2">Buyer workflows</h5>
+            <p class="text-muted mb-0">Browse listings and manage a cart</p>
+          </div>
+        </div>
+        <div class="col-md-3 mb-4">
+          <div class="p-4">
+            <div class="mb-3" style="width: 80px; height: 80px; margin: 0 auto; background: linear-gradient(135deg, #D1FAE5, #A7F3D0); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+              <i class="fas fa-undo fa-2x" style="color: var(--success-color);"></i>
+            </div>
+            <h5 class="font-weight-bold mb-2">Seller tools</h5>
+            <p class="text-muted mb-0">Manage products and stock</p>
+          </div>
+        </div>
+        <div class="col-md-3 mb-4">
+          <div class="p-4">
+            <div class="mb-3" style="width: 80px; height: 80px; margin: 0 auto; background: linear-gradient(135deg, #DBEAFE, #BFDBFE); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+              <i class="fas fa-shield-alt fa-2x" style="color: var(--secondary-color);"></i>
+            </div>
+            <h5 class="font-weight-bold mb-2">Test checkout</h5>
+            <p class="text-muted mb-0">Stripe test mode only</p>
+          </div>
+        </div>
+        <div class="col-md-3 mb-4">
+          <div class="p-4">
+            <div class="mb-3" style="width: 80px; height: 80px; margin: 0 auto; background: linear-gradient(135deg, #FEF3C7, #FDE68A); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+              <i class="fas fa-headset fa-2x" style="color: var(--accent-color);"></i>
+            </div>
+            <h5 class="font-weight-bold mb-2">Academic demo</h5>
+            <p class="text-muted mb-0">No real orders or fulfillment</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Navigation -->
+    <div class="mb-5" id="products">
+      <h2 class="font-weight-bold text-center mb-4" style="font-size: 2.5rem;">Shop by Category</h2>
+      <div class="d-flex justify-content-center flex-wrap mb-4" style="gap: 1rem;">
+        <a href="?category=" class="category-pill {% if not request.GET.category %}active{% endif %}">
+          <i class="fas fa-th-large mr-2"></i>All Products
+        </a>
+        <a href="?category=S" class="category-pill {% if request.GET.category == 'S' %}active{% endif %}">
+          <i class="fas fa-tshirt mr-2"></i>Shirts
+        </a>
+        <a href="?category=SW" class="category-pill {% if request.GET.category == 'SW' %}active{% endif %}">
+          <i class="fas fa-running mr-2"></i>Sport Wear
+        </a>
+        <a href="?category=OW" class="category-pill {% if request.GET.category == 'OW' %}active{% endif %}">
+          <i class="fas fa-hat-cowboy mr-2"></i>Outwear
+        </a>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="d-flex justify-content-center mb-5">
+        <div class="search-wrapper">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" class="search-input" placeholder="Search for products..." id="searchInput">
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Grid -->
+    <section class="mb-5">
+      <div class="row" id="productsGrid">
+        {% for item in object_list %}
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4 product-card" data-title="{{ item.title|lower }}" data-category="{{ item.category }}">
+          <div class="card h-100">
+            <div class="position-relative" style="overflow: hidden; border-radius: 16px 16px 0 0;">
+              {% if item.image %}<img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.title }}">{% else %}<div class="card-img-top" style="height:220px;display:flex;align-items:center;justify-content:center;background:#e2e8f0;color:#334155;font-weight:700;">DEMO PLACEHOLDER</div>{% endif %}
+              {% if item.discount_price %}
+              <span class="badge badge-sale position-absolute" style="top: 15px; left: 15px;">
+                SALE
+              </span>
+              {% else %}
+              <span class="badge badge-new position-absolute" style="top: 15px; left: 15px;">
+                NEW
+              </span>
+              {% endif %}
+              
+              <!-- Quick View Button -->
+              <div class="position-absolute" style="top: 15px; right: 15px;">
+                <a href="{{ item.get_absolute_url }}" class="btn btn-light btn-sm" style="border-radius: 50%; width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                  <i class="fas fa-eye"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="card-body d-flex flex-column">
+              <div class="mb-2">
+                <small class="text-muted text-uppercase font-weight-600" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                  {{ item.get_category_display }}
+                </small>
+              </div>
+              
+              <h5 class="card-title mb-3 font-weight-600" style="font-size: 1.1rem; line-height: 1.4;">
+                <a href="{{ item.get_absolute_url }}" class="text-dark text-decoration-none">
+                  {{ item.title }}
+                </a>
+              </h5>
+
+              <div class="mt-auto">
+                <div class="mb-3 d-flex align-items-center">
+                  {% if item.discount_price %}
+                  <span class="price-tag">${{ item.discount_price }}</span>
+                  <span class="price-old">${{ item.price }}</span>
+                  {% else %}
+                  <span class="price-tag">${{ item.price }}</span>
+                  {% endif %}
+                </div>
+
+                <a href="{{ item.get_absolute_url }}" class="btn btn-primary btn-block" style="border-radius: 12px;">
+                  <i class="fas fa-shopping-cart mr-2"></i>View Product
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+          <div class="alert alert-info text-center" role="alert">
+            <i class="fas fa-info-circle mr-2"></i>
+            No products found. Please adjust your filters or search.
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav class="d-flex justify-content-center mb-5">
+      <ul class="pagination">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+            <i class="fas fa-chevron-left"></i>
+          </a>
+        </li>
+        {% endif %}
+
+        <li class="page-item active">
+          <span class="page-link">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+          </span>
+        </li>
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+            <i class="fas fa-chevron-right"></i>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+
+    <!-- Call to Action -->
+    <section class="text-center py-5 mb-5" style="background: linear-gradient(135deg, #FFE5DB 0%, #FFF5F0 100%); border-radius: 20px; padding: 4rem 2rem !important;">
+      <h2 class="font-weight-bold mb-3" style="font-size: 2.5rem;">Want to Sell on ShopHub?</h2>
+      <p class="lead mb-4" style="color: var(--text-medium);">Join thousands of sellers and start your online business today!</p>
+      <a href="{% url 'account_signup' %}" class="btn btn-primary btn-lg">
+        <i class="fas fa-store mr-2"></i>Become a Seller
+      </a>
+    </section>
+
+  </div>
+</main>
+
+<style>
+  .gap-3 {
+    gap: 1rem;
+  }
+  
+  .hero-section h1 {
+    animation: fadeInUp 0.8s ease-out;
+  }
+  
+  .hero-section p {
+    animation: fadeInUp 1s ease-out;
+  }
+  
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .hero-section {
+      padding: 3rem 0 !important;
+    }
+    
+    .hero-section h1 {
+      font-size: 2.5rem !important;
+    }
+    
+    .hero-section img {
+      margin-top: 2rem;
+    }
+  }
+</style>
+
+<script>
+  // Search functionality
+  document.getElementById('searchInput').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const productCards = document.querySelectorAll('.product-card');
+    
+    productCards.forEach(card => {
+      const title = card.getAttribute('data-title');
+      if (title.includes(searchTerm)) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  });
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+    });
+  });
+</script>
+{% endblock content %}

@@ -1,0 +1,134 @@
+{% extends "base_professional.html" %}
+{% block head_title %}My Profile — ShopHub{% endblock %}
+
+{% block content %}
+<main class="container" style="max-width:900px;padding:2.5rem 15px;">
+  <h1 style="font-size:1.5rem;margin-bottom:1.75rem;display:flex;align-items:center;gap:.6rem;">
+    <i class="fas fa-user-circle" style="color:var(--blue-600);"></i>My Profile
+  </h1>
+
+  <div class="row">
+    <!-- Profile card -->
+    <div class="col-lg-4 mb-4">
+      <div class="card text-center" style="padding:2rem 1.5rem;">
+        <div class="sh-avatar {% if profile.is_seller %}sh-seller-avatar{% endif %}" style="width:72px;height:72px;font-size:1.85rem;margin:0 auto 1rem;border-radius:50%;">
+          {{ request.user.username|slice:":1"|upper }}
+        </div>
+        <h5 style="font-weight:700;font-size:1.05rem;margin-bottom:.25rem;">{{ request.user.username }}</h5>
+        <p style="color:var(--gray-500);font-size:.85rem;margin-bottom:.75rem;">{{ request.user.email|default:"No email set" }}</p>
+        {% if profile.is_seller %}
+        <span class="badge badge-purple"><i class="fas fa-store fa-xs mr-1"></i>Seller</span>
+        {% else %}
+        <span class="badge badge-blue"><i class="fas fa-shopping-bag fa-xs mr-1"></i>Buyer</span>
+        {% endif %}
+
+        <hr class="divider">
+        <div class="row text-center">
+          <div class="col-6">
+            <div style="font-size:1.5rem;font-weight:800;color:var(--blue-600);">{{ total_orders }}</div>
+            <div style="font-size:.75rem;color:var(--gray-500);">Orders</div>
+          </div>
+          <div class="col-6">
+            <div style="font-size:1.5rem;font-weight:800;color:var(--green-600);">${{ total_spent|floatformat:0 }}</div>
+            <div style="font-size:.75rem;color:var(--gray-500);">Spent</div>
+          </div>
+        </div>
+
+        {% if not profile.is_seller %}
+        <hr class="divider">
+        <a href="{% url 'core:become-seller' %}" class="btn btn-seller btn-sm btn-w">
+          <i class="fas fa-store"></i>Open a Seller Store
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Edit form -->
+    <div class="col-lg-8 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 style="font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray-500);margin-bottom:1.25rem;">Edit Profile</h5>
+          <form method="POST">
+            {% csrf_token %}
+            <div class="sh-field">
+              <label class="sh-label">Username</label>
+              <input type="text" class="sh-input" value="{{ request.user.username }}" disabled style="background:var(--gray-50);cursor:not-allowed;">
+              <div class="sh-hint">Username cannot be changed here.</div>
+            </div>
+            <div class="sh-field">
+              <label class="sh-label">Email Address</label>
+              <input type="text" class="sh-input" value="{{ request.user.email|default:'Not set' }}" disabled style="background:var(--gray-50);cursor:not-allowed;">
+            </div>
+            {% if profile.is_seller %}
+            <hr class="divider">
+            <p style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--purple-600);margin-bottom:.85rem;"><i class="fas fa-store mr-1"></i>Store Details</p>
+            <div class="sh-field">
+              <label class="sh-label">Store Name</label>
+              <input type="text" name="store_name" class="sh-input" value="{{ profile.store_name|default:'' }}" placeholder="Your store name">
+            </div>
+            <div class="sh-field">
+              <label class="sh-label">Store Description</label>
+              <textarea name="store_description" class="sh-input" rows="3" placeholder="Tell buyers about your store…">{{ profile.store_description|default:'' }}</textarea>
+            </div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i>Save Changes</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent orders -->
+  {% if recent_orders %}
+  <div class="card mb-4">
+    <div style="padding:1.1rem 1.5rem;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between;">
+      <h5 style="font-size:.95rem;font-weight:700;margin:0;">Recent Orders</h5>
+      <a href="{% url 'core:order-history' %}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="sh-table">
+        <thead><tr><th>Ref Code</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td><code style="font-size:.8rem;background:var(--gray-100);padding:.15rem .4rem;border-radius:4px;">{{ order.ref_code|default:"—" }}</code></td>
+            <td style="font-size:.85rem;color:var(--gray-500);">{{ order.ordered_date|date:"M d, Y" }}</td>
+            <td>{{ order.items.count }} item{{ order.items.count|pluralize }}</td>
+            <td style="font-weight:700;color:var(--blue-600);">${{ order.get_total|floatformat:2 }}</td>
+            <td>
+              {% if order.received %}<span class="badge badge-green">Received</span>
+              {% elif order.being_delivered %}<span class="badge badge-blue">Shipping</span>
+              {% elif order.refund_granted %}<span class="badge badge-amber">Refunded</span>
+              {% else %}<span class="badge badge-gray">Processing</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Quick links -->
+  <div class="row">
+    <div class="col-md-4 mb-3">
+      <a href="{% url 'core:order-history' %}" class="card d-flex flex-row align-items-center gap-3 p-3 text-decoration-none" style="gap:.85rem !important;">
+        <div class="stat-icon" style="background:var(--blue-50);color:var(--blue-600);width:42px;height:42px;flex-shrink:0;"><i class="fas fa-history fa-sm"></i></div>
+        <div><div style="font-weight:700;font-size:.9rem;color:var(--gray-900);">Order History</div><div style="font-size:.78rem;color:var(--gray-500);">All your orders</div></div>
+      </a>
+    </div>
+    <div class="col-md-4 mb-3">
+      <a href="{% url 'core:order-summary' %}" class="card d-flex flex-row align-items-center gap-3 p-3 text-decoration-none" style="gap:.85rem !important;">
+        <div class="stat-icon" style="background:var(--green-50);color:var(--green-600);width:42px;height:42px;flex-shrink:0;"><i class="fas fa-shopping-cart fa-sm"></i></div>
+        <div><div style="font-weight:700;font-size:.9rem;color:var(--gray-900);">My Cart</div><div style="font-size:.78rem;color:var(--gray-500);">View cart items</div></div>
+      </a>
+    </div>
+    <div class="col-md-4 mb-3">
+      <a href="{% url 'core:request-refund' %}" class="card d-flex flex-row align-items-center gap-3 p-3 text-decoration-none" style="gap:.85rem !important;">
+        <div class="stat-icon" style="background:var(--amber-50);color:#B45309;width:42px;height:42px;flex-shrink:0;"><i class="fas fa-undo fa-sm"></i></div>
+        <div><div style="font-weight:700;font-size:.9rem;color:var(--gray-900);">Request Refund</div><div style="font-size:.78rem;color:var(--gray-500);">Return an order</div></div>
+      </a>
+    </div>
+  </div>
+</main>
+{% endblock %}
